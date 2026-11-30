@@ -19,6 +19,8 @@ const path = require("node:path");
 const { loadAnimals } = require("./animals");
 const { loadOrganizations } = require("./organizations");
 const chat = require("./chat");
+const { createMetrics } = require("./metrics");
+const { version } = require("../package.json");
 
 const SITE_ROOT = path.join(__dirname, "..");
 const MAX_BODY_BYTES = 32 * 1024;
@@ -37,7 +39,7 @@ const CONTENT_TYPES = {
 };
 
 // Never serve server code, tests, dependencies, or config.
-const BLOCKED_TOP_LEVEL = new Set(["server", "tests", "node_modules", "package.json", "package-lock.json"]);
+const BLOCKED_TOP_LEVEL = new Set(["server", "tests", "scripts", "node_modules", "package.json", "package-lock.json"]);
 
 /* ==================================
    Helpers
@@ -195,14 +197,72 @@ function serveStatic(req, res, urlPath) {
    Server
 ================================== */
 
-// deps: { animals, responder, sdk, rateLimit }
+function requestKind(pathname) {
+    if (pathname === "/api/chat") return "chat";
+    if (pathname === "/api/health") return "health";
+    if (pathname === "/api/metrics") return "metrics";
+    return "static";
+}
+
+// One JSON line per request. Never includes IPs, headers, bodies, or keys.
+function logRequest(log, entry) {
+    if (typeof log === "function") {
+        log(JSON.stringify(entry));
+    }
+}
+
+// deps: { animals, responder, sdk, rateLimit, metrics?, log?, mode?, provider? }
 function createServer(deps) {
     const isAllowed = createRateLimiter(deps.rateLimit || RATE_LIMIT);
+    const metrics = deps.metrics || createMetrics();
 
     return http.createServer(async function (req, res) {
         const url = new URL(req.url, "http://localhost");
+        const kind = requestKind(url.pathname);
+        const started = process.hrtime.bigint();
 
-        if (url.pathname === "/api/chat") {
+        res.on("finish", function () {
+            const ms = Number(process.hrtime.bigint() - started) / 1e6;
+            metrics.recordRequest(kind, res.statusCode, ms);
+            logRequest(deps.log, {
+                ts: new Date().toISOString(),
+                method: req.method,
+                path: url.pathname,
+                status: res.statusCode,
+                ms: Math.round(ms),
+                kind: kind
+            });
+        });
+
+        if (kind === "health" || kind === "metrics") {
+            if (req.method !== "GET") {
+                res.setHeader("Allow", "GET");
+                sendError(res, 405, "method_not_allowed", "Use GET.");
+                return;
+            }
+
+            if (kind === "health") {
+                sendJson(res, 200, {
+                    status: "ok",
+                    version: version,
+                    uptimeSeconds: metrics.snapshot().uptimeSeconds,
+                    chatbot: {
+                        mode: deps.mode || (deps.responder ? "live" : "unconfigured"),
+                        provider: deps.provider || null,
+                        model: (deps.responder && deps.responder.model) || null
+                    },
+                    data: {
+                        species: Array.isArray(deps.animals) ? deps.animals.length : 0,
+                        organizations: Array.isArray(deps.organizations) ? deps.organizations.length : 0
+                    }
+                });
+            } else {
+                sendJson(res, 200, metrics.snapshot());
+            }
+            return;
+        }
+
+        if (kind === "chat") {
             if (req.method !== "POST") {
                 res.setHeader("Allow", "POST");
                 sendError(res, 405, "method_not_allowed", "Use POST for chat requests.");
@@ -215,6 +275,7 @@ function createServer(deps) {
             }
 
             if (!isAllowed(req.socket.remoteAddress || "unknown")) {
+                metrics.recordChatError("rate_limited");
                 sendError(res, 429, "rate_limited", "Too many questions in a short time. Please wait a minute and try again.");
                 return;
             }
@@ -222,9 +283,11 @@ function createServer(deps) {
             try {
                 const body = await readJsonBody(req);
                 const result = await chat.handleChat(body, deps);
+                metrics.recordChatReply(result.mode);
                 sendJson(res, 200, result);
             } catch (error) {
                 const chatError = chat.toChatError(error, deps.sdk || deps.Anthropic);
+                metrics.recordChatError(chatError.code);
                 if (chatError.status >= 500) {
                     // Log the class/status only; never log request headers or keys.
                     console.error("[chat]", chatError.code, error && error.name, error && error.status, error && error.code);
@@ -299,12 +362,16 @@ if (require.main === module) {
     const deps = createDepsFromEnv(process.env);
     const port = Number(process.env.PORT) || 8000;
 
+    // Request log lines go to stdout as JSON (one per request).
+    deps.log = console.log;
+
     createServer(deps).listen(port, function () {
         console.log("Wildlife Guardian running at http://localhost:" + port + "/");
         console.log("Chatbot mode: " + deps.mode +
             (deps.mode === "live" ? " (" + deps.provider + ", model " + deps.responder.model + ")" : "") +
             " | species loaded: " + deps.animals.length +
             " | organizations loaded: " + deps.organizations.length);
+        console.log("Health: http://localhost:" + port + "/api/health | Metrics: http://localhost:" + port + "/api/metrics");
 
         if (deps.mode === "unconfigured") {
             console.log("No AI API key set (OPENAI_API_KEY or ANTHROPIC_API_KEY): /api/chat will return a configuration error.");
