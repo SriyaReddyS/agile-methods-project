@@ -23,6 +23,14 @@
     const MAX_HISTORY_MESSAGES = 12;
     const MAX_ASSISTANT_CHARS = 2000;
 
+    // The conversation is kept in sessionStorage so it follows the visitor
+    // from page to page in the same tab. It is cleared when the tab closes,
+    // when "New chat" is pressed, or after SAVED_CHAT_MAX_AGE_MS.
+    const SAVED_CHAT_KEY = "wg-chat-v1";
+    const SAVED_CHAT_VERSION = 1;
+    const SAVED_CHAT_MAX_AGE_MS = 2 * 60 * 60 * 1000;
+    const MAX_SAVED_TURNS = 20;
+
     const ERROR_HINTS = {
         not_configured: "The chatbot is not set up on this server yet.",
         rate_limited: "Too many questions in a short time. Please wait a minute and try again.",
@@ -45,6 +53,7 @@
 
         const state = {
             history: [],
+            turns: [],
             speciesId: pageAnimal ? pageAnimal.id : null,
             busy: false,
             epoch: 0
@@ -52,6 +61,8 @@
 
         const ui = buildWidget(pageAnimal, animals);
         document.body.appendChild(ui.root);
+
+        restoreSavedChat(ui, state, pageAnimal);
 
         ui.toggle.addEventListener("click", function () {
             setOpen(ui, ui.panel.hidden);
@@ -278,6 +289,12 @@
         });
     }
 
+    function createUserMessage(text) {
+        const message = el("div", "chatbot-message chatbot-message--user");
+        message.appendChild(el("p", null, text));
+        return message;
+    }
+
     function createNotice(text) {
         const notice = el("div", "chatbot-message chatbot-message--error");
         notice.appendChild(el("p", null, text));
@@ -390,6 +407,147 @@
     }
 
     /* ==================================
+       Saved conversation (sessionStorage)
+    ================================== */
+
+    // Storage can be blocked (private mode, site settings); chat still works.
+    function readSavedChat() {
+        let saved = null;
+
+        try {
+            saved = JSON.parse(window.sessionStorage.getItem(SAVED_CHAT_KEY));
+        } catch (error) {
+            return null;
+        }
+
+        if (!saved || saved.version !== SAVED_CHAT_VERSION ||
+            typeof saved.savedAt !== "number" ||
+            Date.now() - saved.savedAt > SAVED_CHAT_MAX_AGE_MS ||
+            !Array.isArray(saved.turns) || !Array.isArray(saved.history)) {
+            clearSavedChat();
+            return null;
+        }
+
+        return saved;
+    }
+
+    function saveChat(state) {
+        try {
+            window.sessionStorage.setItem(SAVED_CHAT_KEY, JSON.stringify({
+                version: SAVED_CHAT_VERSION,
+                savedAt: Date.now(),
+                speciesId: state.speciesId,
+                history: trimHistory(state.history),
+                turns: state.turns.slice(-MAX_SAVED_TURNS)
+            }));
+        } catch (error) {
+            // Storage full or blocked: keep chatting without saving.
+        }
+    }
+
+    function clearSavedChat() {
+        try {
+            window.sessionStorage.removeItem(SAVED_CHAT_KEY);
+        } catch (error) {
+            // Nothing to clear.
+        }
+    }
+
+    // Links shown under a restored answer are rebuilt from the site's own
+    // data (ANIMALS, ORGANIZATIONS), so stored text can't add new links.
+    function knownSourceUrls() {
+        const urls = new Set();
+        (typeof ANIMALS !== "undefined" ? ANIMALS : []).forEach(function (animal) {
+            (animal.sources || []).forEach(function (source) {
+                urls.add(source.url);
+            });
+        });
+        return urls;
+    }
+
+    function sanitizeSavedResult(result) {
+        const sourceUrls = knownSourceUrls();
+        const orgDirectory = typeof ORGANIZATIONS !== "undefined" ? ORGANIZATIONS : null;
+
+        function toSpecies(list) {
+            return (Array.isArray(list) ? list : []).map(function (item) {
+                const animal = item && typeof getAnimalById === "function" ? getAnimalById(item.id) : null;
+                return animal ? {
+                    id: animal.id,
+                    commonName: animal.commonName,
+                    profileUrl: getAnimalProfileUrl(animal)
+                } : null;
+            }).filter(Boolean);
+        }
+
+        return {
+            reply: String(result.reply || ""),
+            mode: result.mode,
+            species: toSpecies(result.species),
+            options: toSpecies(result.options),
+            sources: (Array.isArray(result.sources) ? result.sources : []).filter(function (source) {
+                return source && sourceUrls.has(source.url);
+            }).map(function (source) {
+                return { url: source.url, title: String(source.title || source.url), publisher: source.publisher };
+            }),
+            organizations: (Array.isArray(result.organizations) ? result.organizations : []).map(function (org) {
+                const match = org && orgDirectory
+                    ? orgDirectory.find(function (entry) { return entry.id === org.id; })
+                    : null;
+                if (match) {
+                    return { id: match.id, name: match.name, website: match.website, services: match.services };
+                }
+                // Pages without the directory loaded: keep only plain https links.
+                return org && typeof org.website === "string" && org.website.indexOf("https://") === 0
+                    ? { id: org.id, name: String(org.name || org.website), website: org.website, services: org.services }
+                    : null;
+            }).filter(Boolean)
+        };
+    }
+
+    function restoreSavedChat(ui, state, pageAnimal) {
+        const saved = readSavedChat();
+
+        if (!saved || !saved.turns.length) {
+            return;
+        }
+
+        saved.turns.forEach(function (turn) {
+            if (!turn || typeof turn.question !== "string" || !turn.result) {
+                return;
+            }
+            const result = sanitizeSavedResult(turn.result);
+            ui.log.appendChild(createUserMessage(turn.question));
+            ui.log.appendChild(createAssistantMessage(result));
+            state.turns.push({ question: turn.question, result: result });
+        });
+
+        state.history = trimHistory(saved.history.filter(function (message) {
+            return message && (message.role === "user" || message.role === "assistant") &&
+                typeof message.content === "string";
+        }));
+
+        // A profile page's own species wins over the saved topic.
+        const savedAnimal = saved.speciesId && typeof getAnimalById === "function"
+            ? getAnimalById(saved.speciesId)
+            : null;
+        const current = pageAnimal || savedAnimal;
+        state.speciesId = current ? current.id : null;
+
+        if (current) {
+            ui.context.textContent = "Asking about: " + current.commonName;
+        }
+
+        if (pageAnimal && savedAnimal && savedAnimal.id !== pageAnimal.id) {
+            const note = el("div", "chatbot-message chatbot-message--note");
+            note.appendChild(el("p", null, "Now asking about the " + pageAnimal.commonName + "."));
+            ui.log.appendChild(note);
+        }
+
+        scrollToEnd(ui);
+    }
+
+    /* ==================================
        Behaviour
     ================================== */
 
@@ -436,6 +594,8 @@
     function resetChat(ui, state, pageAnimal, animals) {
         state.epoch = (state.epoch || 0) + 1;
         state.history = [];
+        state.turns = [];
+        clearSavedChat();
         state.speciesId = pageAnimal ? pageAnimal.id : null;
         ui.input.value = "";
         ui.status.textContent = "";
@@ -472,9 +632,7 @@
         ui.input.value = "";
         ui.suggestions.hidden = true;
 
-        const userMessage = el("div", "chatbot-message chatbot-message--user");
-        userMessage.appendChild(el("p", null, text));
-        ui.log.appendChild(userMessage);
+        ui.log.appendChild(createUserMessage(text));
 
         const loading = el("div", "chatbot-message chatbot-message--assistant chatbot-message--loading");
         loading.appendChild(el("p", null, "Looking that up…"));
@@ -507,6 +665,10 @@
                     ui.context.textContent = "Asking about: " + current.commonName;
                 }
             }
+
+            // Save so the conversation follows the visitor to other pages.
+            state.turns.push({ question: text, result: sanitizeSavedResult(result) });
+            saveChat(state);
 
             // Suggested questions stay available for the next question.
             ui.suggestions.hidden = false;

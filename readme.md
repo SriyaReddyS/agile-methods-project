@@ -69,6 +69,15 @@ The widget shows a loading message while waiting, keeps suggested questions visi
 **New chat** button that clears history and context, and shows a friendly message (keeping
 your text for retry) when the API fails or is unreachable.
 
+The conversation is saved in the browser tab (`sessionStorage`, key `wg-chat-v1`), so it
+follows visitors from page to page. It is cleared when the tab closes, when **New chat** is
+pressed, or after 2 hours. On a profile page the chat switches to that page's species.
+Links under restored answers are rebuilt from `animal-data.js` and `organization-data.js`,
+never from stored text. If storage is blocked, the chat still works without saving.
+
+Browser test for this (needs Playwright): run `CHATBOT_MODE=mock PORT=8001 node server/server.js`,
+then `SITE_URL=http://127.0.0.1:8001/ node scripts/chat-smoke.cjs`.
+
 ### Configuration
 
 Copy `.env.example` to `.env` and fill in values. `.env` is git-ignored: never commit it.

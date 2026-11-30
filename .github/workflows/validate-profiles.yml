@@ -2,7 +2,7 @@ name: Validate wildlife profiles
 on:
   push:
     branches:
-      - feature/expand-to-20-animal-profiles
+      - main
   pull_request:
   workflow_dispatch:
 jobs:
@@ -15,6 +15,10 @@ jobs:
           node-version: '22'
       - name: Check profile data and page dependencies
         run: node scripts/validate-profiles.cjs
+      - name: Unit tests (mocked LLM)
+        run: |
+          npm ci
+          npm test
       - name: Install Playwright Chromium
         run: |
           npm install --no-save playwright
@@ -24,3 +28,8 @@ jobs:
           python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/wildlife-http.log 2>&1 &
           for i in $(seq 1 50); do curl -sf http://127.0.0.1:8000/index.html >/dev/null && break; sleep 0.2; done
           node scripts/browser-smoke.cjs
+      - name: Chat history browser test (mock chatbot server)
+        run: |
+          CHATBOT_MODE=mock PORT=8001 node server/server.js >/tmp/wildlife-chat.log 2>&1 &
+          for i in $(seq 1 50); do curl -sf http://127.0.0.1:8001/index.html >/dev/null && break; sleep 0.2; done
+          SITE_URL=http://127.0.0.1:8001/ node scripts/chat-smoke.cjs
