@@ -47,6 +47,33 @@ async function checkViewport(browser, viewport) {
     try {
         await open(page, "index.html");
         assert.equal(await page.locator("[data-home-animals] .animal-card").count(), 6);
+
+        // Help Animals Near You: involvement filter, Pittsburgh-only ZIP, nearest-first sort.
+        const orgCards = page.locator("#organization-grid .organization-card");
+        const orgs = await page.evaluate(() => ORGANIZATIONS);
+        assert.equal(await orgCards.count(), orgs.length);
+        const zip = page.locator("#organization-zip");
+        const radius = page.locator("#organization-distance");
+        for (const key of ["volunteer", "foster", "donate"]) {
+            const box = page.locator(`input[name="organization-involvement"][value="${key}"]`);
+            await box.check();
+            assert.deepEqual(await orgCards.locator("h3").allTextContents(),
+                orgs.filter(o => o.involvement[key]).map(o => o.name), key);
+            await box.uncheck();
+        }
+        await zip.fill("15213");
+        const distances = await orgCards.locator(".organization-distance").allTextContents();
+        assert.ok(distances.length > 0, "ZIP with Any Distance shows distances");
+        const miles = distances.map(text => parseFloat(text));
+        assert.deepEqual(miles, [...miles].sort((a, b) => a - b), "nearest first");
+        await radius.selectOption("5");
+        assert.ok((await orgCards.count()) < orgs.length, "5-mile radius narrows results");
+        await zip.fill("10001");
+        assert.match(await page.locator("#organization-grid .organization-empty").textContent(), /Pittsburgh-area/);
+        await page.locator("#reset-organization-filters").click();
+        assert.equal(await orgCards.count(), orgs.length);
+        assert.equal(await zip.inputValue(), "");
+
         const menu = page.getByRole("button", { name: "Toggle navigation" });
         if (await menu.isVisible()) {
             await menu.click();
