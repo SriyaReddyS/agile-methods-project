@@ -1,9 +1,19 @@
 // Display Pittsburgh organizations on the homepage
 
+// Labels for the ways visitors can get involved (organization.involvement).
+const INVOLVEMENT_LABELS = {
+    volunteer: "Volunteer",
+    foster: "Foster",
+    donate: "Donate"
+};
+
 
 function createOrganizationCard(organization, distance = null) {
     const card = document.createElement("div");
     card.className = "organization-card";
+    // Target for the map's "Show details in list" button.
+    card.id = "org-card-" + organization.id;
+    card.tabIndex = -1;
 
     const title = document.createElement("h3");
     title.textContent = organization.name;
@@ -55,6 +65,31 @@ function createOrganizationCard(organization, distance = null) {
         card.appendChild(phone);
     }
 
+    // Ways to get involved: each link goes to the org's own page for it.
+    const involvement = organization.involvement || {};
+    const involvementKeys = Object.keys(INVOLVEMENT_LABELS).filter(function (key) {
+        return involvement[key];
+    });
+
+    if (involvementKeys.length > 0) {
+        const list = document.createElement("ul");
+        list.className = "organization-involvement";
+        list.setAttribute("aria-label", "Ways to get involved with " + organization.name);
+
+        involvementKeys.forEach(function (key) {
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+            link.href = involvement[key];
+            link.textContent = INVOLVEMENT_LABELS[key];
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            item.appendChild(link);
+            list.appendChild(item);
+        });
+
+        card.appendChild(list);
+    }
+
     // Visitor notes
     if (organization.visitor_notes) {
         const notes = document.createElement("p");
@@ -65,6 +100,7 @@ function createOrganizationCard(organization, distance = null) {
 
     // Website
     const link = document.createElement("a");
+    link.className = "organization-website";
     link.href = organization.website;
     link.textContent = "Visit Website";
     link.target = "_blank";
@@ -75,36 +111,26 @@ function createOrganizationCard(organization, distance = null) {
 }
 
 
-function renderOrganizationCards(organizations, container, userLocation = null) {
-    container.innerHTML = "";
+// entries: [{ organization, distance }] where distance is null without a ZIP.
+function renderOrganizationCards(entries, container) {
+    container.replaceChildren();
 
-    if (organizations.length === 0) {
-        const message = document.createElement("p");
-        message.className = "organization-empty";
-        message.textContent = "No organizations match your search.";
-        container.appendChild(message);
+    if (entries.length === 0) {
+        showOrganizationMessage(container, "No organizations match your search.");
         return;
     }
 
-    
-    organizations.forEach(function (organization) {
-        let distance = null;
-
-        if (userLocation &&
-            typeof organization.latitude === "number" &&
-            typeof organization.longitude === "number") {
-
-            distance = calculateDistance(
-                userLocation.latitude,
-                userLocation.longitude,
-                organization.latitude,
-                organization.longitude
-            );
-        }
-
-        const card = createOrganizationCard(organization, distance);
-        container.appendChild(card);
+    entries.forEach(function (entry) {
+        container.appendChild(createOrganizationCard(entry.organization, entry.distance));
     });
+}
+
+
+function showOrganizationMessage(container, text) {
+    const message = document.createElement("p");
+    message.className = "organization-empty";
+    message.textContent = text;
+    container.replaceChildren(message);
 }
 
 
@@ -129,255 +155,176 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
 }
 
 
-const ZIP_COORDINATES = {
-    "15213": {
-        latitude: 40.444042,
-        longitude: -79.955249
-    }
-};
-
+// Pittsburgh-area (Allegheny County) ZIP centroids from pittsburgh-zip-data.js.
+// Returns null for any ZIP outside that area.
 function getZipCoordinates(zipCode) {
-    return ZIP_COORDINATES[zipCode] || null;
+    if (typeof PITTSBURGH_ZIP_COORDINATES === "undefined") {
+        return null;
+    }
+
+    return Object.prototype.hasOwnProperty.call(PITTSBURGH_ZIP_COORDINATES, zipCode)
+        ? PITTSBURGH_ZIP_COORDINATES[zipCode]
+        : null;
 }
 
 
-
-async function getZipCoordinatesOnline(zipCode) {
-    // Check local data first
-    const localCoordinates = getZipCoordinates(zipCode);
-
-    if (localCoordinates) {
-        return {
-            status: "success",
-            coordinates: localCoordinates
-        };
-    }
-
-    try {
-        const response = await fetch(
-            "https://api.zippopotam.us/us/" + zipCode
-        );
-
-        // ZIP Code does not exist
-        if (response.status === 404) {
-            return { status: "not_found" };
-        }
-
-        // Other API errors
-        if (!response.ok) {
-            return { status: "network_error" };
-        }
-
-        const data = await response.json();
-        const place = data.places && data.places[0];
-
-        // Check if valid coordinates were returned
-        if (!place) {
-            return { status: "data_error" };
-        }
-
-        const coordinates = {
-            latitude: Number(place.latitude),
-            longitude: Number(place.longitude)
-        };
-
-        if (!Number.isFinite(coordinates.latitude) ||
-            !Number.isFinite(coordinates.longitude) ||
-            Math.abs(coordinates.latitude) > 90 ||
-            Math.abs(coordinates.longitude) > 180) {
-            return { status: "data_error" };
-        }
-
-        // Cache successful results
-        ZIP_COORDINATES[zipCode] = coordinates;
-
-        return {
-            status: "success",
-            coordinates: coordinates
-        };
-
-    } catch (error) {
-        console.error("ZIP Code lookup failed:", error);
-        return { status: "network_error" };
-    }
+function hasCoordinates(organization) {
+    return typeof organization.latitude === "number" &&
+        typeof organization.longitude === "number";
 }
+
 
 document.addEventListener("DOMContentLoaded", function () {
     const container = document.getElementById("organization-grid");
     const searchInput = document.getElementById("organization-search");
     const categoryFilter = document.getElementById("organization-category");
-
     const zipInput = document.getElementById("organization-zip");
     const distanceFilter = document.getElementById("organization-distance");
+    const involvementInputs = Array.from(
+        document.querySelectorAll("input[name='organization-involvement']")
+    );
     const resetButton = document.getElementById("reset-organization-filters");
 
-    if (container && typeof ORGANIZATIONS !== "undefined") {
-        let searchVersion = 0;
-        async function updateOrganizationCards() {
-            const currentVersion = ++searchVersion;
-            const keyword = searchInput ? searchInput.value.toLowerCase().trim() : "";
-            const selectedCategory = categoryFilter ? categoryFilter.value : "all";
+    if (!container || typeof ORGANIZATIONS === "undefined") {
+        return;
+    }
 
-            // New ZIP Code and Distance filters
-            const zipCode = zipInput ? zipInput.value.trim() : "";
-            const selectedDistance = distanceFilter ? distanceFilter.value : "all";
+    function updateOrganizationCards() {
+        const keyword = searchInput ? searchInput.value.toLowerCase().trim() : "";
+        const selectedCategory = categoryFilter ? categoryFilter.value : "all";
+        const zipCode = zipInput ? zipInput.value.trim() : "";
+        const selectedDistance = distanceFilter ? distanceFilter.value : "all";
+        const wantedInvolvement = involvementInputs
+            .filter(function (input) { return input.checked; })
+            .map(function (input) { return input.value; });
 
-            let userLocation = null;
-            let maxDistance = null;
+        // A ZIP is needed for a radius; without a radius it is optional
+        // and only adds distances and nearest-first sorting.
+        let userLocation = null;
 
- 
-            // Only use distance filtering when a radius is selected
-            if (selectedDistance !== "all") {
-
-                if (!/^\d{5}$/.test(zipCode)) {
-                    container.innerHTML =
-                        '<p class="organization-empty">Please enter a valid 5-digit ZIP Code.</p>';
+        if (zipCode !== "" || selectedDistance !== "all") {
+            if (!/^\d{5}$/.test(zipCode)) {
+                // Wait until five digits are typed before complaining.
+                if (selectedDistance !== "all" || zipCode.length >= 5) {
+                    showOrganizationMessage(container, "Please enter a valid 5-digit ZIP code.");
                     return;
                 }
+            } else {
+                userLocation = getZipCoordinates(zipCode);
 
-
-
-                // Show loading message when API lookup is needed
-                if (!getZipCoordinates(zipCode)) {
-                    container.innerHTML =
-                        '<p class="organization-empty">Finding nearby organizations...</p>';
-                }
-
-                // Look up ZIP Code
-                const result = await getZipCoordinatesOnline(zipCode);
-
-                // Ignore outdated searches
-                if (currentVersion !== searchVersion) {
+                if (!userLocation) {
+                    showOrganizationMessage(container,
+                        "Enter a Pittsburgh-area (Allegheny County) ZIP code. " +
+                        "This directory only covers the Pittsburgh area.");
                     return;
                 }
-
-                // Handle lookup errors
-                if (result.status !== "success") {
-                    let errorMessage = "";
-
-                    if (result.status === "not_found") {
-                        errorMessage =
-                            "ZIP Code not found. Please check and try again.";
-                    } else if (result.status === "network_error") {
-                        errorMessage =
-                            "Unable to connect. Please try again later.";
-                    } else {
-                        errorMessage =
-                            "Unable to retrieve location data. Please try again.";
-                    }
-
-                    container.innerHTML = "";
-
-                    const message = document.createElement("p");
-                    message.className = "organization-empty";
-                    message.textContent = errorMessage;
-                    container.appendChild(message);
-
-                    return;
-                }
-
-                // Save coordinates for distance filtering
-                userLocation = result.coordinates;
-
-                maxDistance = Number(selectedDistance);
             }
+        }
 
+        const maxDistance = userLocation && selectedDistance !== "all"
+            ? Number(selectedDistance)
+            : null;
 
-            // Keep original keyword and category filtering
-            let filteredOrganizations = ORGANIZATIONS.filter(function (organization) {
-                const matchesName = organization.name.toLowerCase().includes(keyword);
+        let entries = ORGANIZATIONS.filter(function (organization) {
+            const matchesName = organization.name.toLowerCase().includes(keyword);
 
-                const matchesServices = organization.services.some(function (service) {
-                    return service.toLowerCase().includes(keyword);
-                });
-
-                const matchesCategory = selectedCategory === "all" ||
-                    organization.category === selectedCategory;
-
-                return (matchesName || matchesServices) && matchesCategory;
+            const matchesServices = organization.services.some(function (service) {
+                return service.toLowerCase().includes(keyword);
             });
 
-            // Filter by straight-line distance
-            if (userLocation && maxDistance !== null) {
-                filteredOrganizations = filteredOrganizations.filter(function (organization) {
-                    if (typeof organization.latitude !== "number" ||
-                        typeof organization.longitude !== "number") {
-                        return false;
-                    }
+            const matchesCategory = selectedCategory === "all" ||
+                organization.category === selectedCategory;
 
-                    const distance = calculateDistance(
-                        userLocation.latitude,
-                        userLocation.longitude,
-                        organization.latitude,
-                        organization.longitude
-                    );
+            const involvement = organization.involvement || {};
+            const matchesInvolvement = wantedInvolvement.every(function (key) {
+                return Boolean(involvement[key]);
+            });
 
-                    return distance <= maxDistance;
-                });
+            return (matchesName || matchesServices) && matchesCategory && matchesInvolvement;
+        }).map(function (organization) {
+            const distance = userLocation && hasCoordinates(organization)
+                ? calculateDistance(
+                    userLocation.latitude,
+                    userLocation.longitude,
+                    organization.latitude,
+                    organization.longitude
+                )
+                : null;
 
-                // Sort organizations from nearest to farthest
-                filteredOrganizations.sort(function (a, b) {
-                    const distanceA = calculateDistance(
-                        userLocation.latitude,
-                        userLocation.longitude,
-                        a.latitude,
-                        a.longitude
-                    );
+            return { organization: organization, distance: distance };
+        });
 
-                    const distanceB = calculateDistance(
-                        userLocation.latitude,
-                        userLocation.longitude,
-                        b.latitude,
-                        b.longitude
-                    );
-
-                    return distanceA - distanceB;
+        if (userLocation) {
+            // Filter by straight-line distance when a radius is chosen.
+            if (maxDistance !== null) {
+                entries = entries.filter(function (entry) {
+                    return entry.distance !== null && entry.distance <= maxDistance;
                 });
             }
 
-            renderOrganizationCards(filteredOrganizations, container, userLocation);
-        }
-
-
-        updateOrganizationCards();
-
-        if (searchInput) {
-            searchInput.addEventListener("input", updateOrganizationCards);
-        }
-
-        if (categoryFilter) {
-            categoryFilter.addEventListener("change", updateOrganizationCards);
-        }
-
-        if (zipInput) {
-            zipInput.addEventListener("input", updateOrganizationCards);
-        }
-
-        if (distanceFilter) {
-            distanceFilter.addEventListener("change", updateOrganizationCards);
-        }
-
-        if (resetButton) {
-            resetButton.addEventListener("click", function () {
-                if (searchInput) {
-                    searchInput.value = "";
-                }
-
-                if (categoryFilter) {
-                    categoryFilter.value = "all";
-                }
-
-                if (zipInput) {
-                    zipInput.value = "";
-                }
-
-                if (distanceFilter) {
-                    distanceFilter.value = "all";
-                }
-
-                updateOrganizationCards();
+            // Nearest first; organizations without coordinates go last.
+            entries.sort(function (a, b) {
+                if (a.distance === null) return 1;
+                if (b.distance === null) return -1;
+                return a.distance - b.distance;
             });
         }
 
+        renderOrganizationCards(entries, container);
+
+        // Keep the map (organization-map.js) in step with the list.
+        if (typeof renderOrganizationMap === "function") {
+            renderOrganizationMap(entries, userLocation
+                ? { latitude: userLocation.latitude, longitude: userLocation.longitude, zip: zipCode }
+                : null);
+        }
+    }
+
+    updateOrganizationCards();
+
+    if (searchInput) {
+        searchInput.addEventListener("input", updateOrganizationCards);
+    }
+
+    if (categoryFilter) {
+        categoryFilter.addEventListener("change", updateOrganizationCards);
+    }
+
+    if (zipInput) {
+        zipInput.addEventListener("input", updateOrganizationCards);
+    }
+
+    if (distanceFilter) {
+        distanceFilter.addEventListener("change", updateOrganizationCards);
+    }
+
+    involvementInputs.forEach(function (input) {
+        input.addEventListener("change", updateOrganizationCards);
+    });
+
+    if (resetButton) {
+        resetButton.addEventListener("click", function () {
+            if (searchInput) {
+                searchInput.value = "";
+            }
+
+            if (categoryFilter) {
+                categoryFilter.value = "all";
+            }
+
+            if (zipInput) {
+                zipInput.value = "";
+            }
+
+            if (distanceFilter) {
+                distanceFilter.value = "all";
+            }
+
+            involvementInputs.forEach(function (input) {
+                input.checked = false;
+            });
+
+            updateOrganizationCards();
+        });
     }
 });

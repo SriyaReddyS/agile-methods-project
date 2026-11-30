@@ -19,6 +19,12 @@ const ORGANIZATIONS = [
         description: "Rehabilitation and release of injured, sick, or orphaned native Pennsylvania wildlife.",
         services: ["Wildlife rehabilitation", "Wildlife rescue", "Public education"],
         tags: ["Wildlife rescue", "Rehabilitation", "Public education"],
+        involvement: {
+            volunteer: "https://humaneanimalrescue.org/ways-to-help/volunteer/volunteerwlc/",
+            foster: null,
+            donate: "https://humaneanimalrescue.org/donate/"
+        },
+        involvement_verified: "2026-11-30",
         visitor_notes: "Call ahead. Wildlife-center hours are listed as 8 a.m. to 4 p.m. daily. Verify intake procedures before transporting animals.",
         source_url: "https://humaneanimalrescue.org/about/location-and-contact/",
         last_verified: "2026-11-07"
@@ -38,6 +44,12 @@ const ORGANIZATIONS = [
         description: "Domestic animal adoption, intake by appointment, and veterinary services.",
         services: ["Pet adoption", "Domestic animal intake", "Veterinary services"],
         tags: ["Adoption", "Pet shelter", "Veterinary care"],
+        involvement: {
+            volunteer: "https://humaneanimalrescue.org/ways-to-help/volunteer/",
+            foster: "https://humaneanimalrescue.org/fosterapet/",
+            donate: "https://humaneanimalrescue.org/donate/"
+        },
+        involvement_verified: "2026-11-30",
         visitor_notes: "This is not the wildlife rehabilitation location. Confirm intake appointments and capacity.",
         source_url: "https://humaneanimalrescue.org/about/location-and-contact/",
         last_verified: "2026-11-07"
@@ -57,6 +69,12 @@ const ORGANIZATIONS = [
         description: "Domestic animal adoption, intake by appointment, and veterinary services.",
         services: ["Pet adoption", "Domestic animal intake", "Veterinary services"],
         tags: ["Adoption", "Pet shelter", "Veterinary care"],
+        involvement: {
+            volunteer: "https://humaneanimalrescue.org/ways-to-help/volunteer/",
+            foster: "https://humaneanimalrescue.org/fosterapet/",
+            donate: "https://humaneanimalrescue.org/donate/"
+        },
+        involvement_verified: "2026-11-30",
         visitor_notes: "This is not the wildlife rehabilitation location. Confirm appointment requirements.",
         source_url: "https://humaneanimalrescue.org/about/location-and-contact/",
         last_verified: "2026-11-07"
@@ -76,6 +94,12 @@ const ORGANIZATIONS = [
         description: "Dog, cat, and rabbit adoption, pet retention, low-cost veterinary care, and behavior resources.",
         services: ["Pet adoption", "Pet retention", "Veterinary resources", "Behavior resources"],
         tags: ["Adoption", "Veterinary", "Pet supplies", "Volunteering"],
+        involvement: {
+            volunteer: "https://thinkingoutsidethecage.org/volunteer/become-a-volunteer/",
+            foster: "https://thinkingoutsidethecage.org/get-involved/foster/",
+            donate: "https://thinkingoutsidethecage.org/donate/"
+        },
+        involvement_verified: "2026-11-30",
         visitor_notes: "Pet-focused resource, not a wildlife rehabilitation service. Contact the organization for intake policies.",
         source_url: "https://thinkingoutsidethecage.org/about-us/contact/",
         last_verified: "2026-11-07"
@@ -95,6 +119,12 @@ const ORGANIZATIONS = [
         description: "Rescues and rehomes cats and dogs and provides community pet food support.",
         services: ["Cat and dog rescue", "Pet adoption", "Community pet food support"],
         tags: ["Adoption", "Pet shelter", "Pet pantry", "Volunteering"],
+        involvement: {
+            volunteer: "https://www.animalprotectors.net/volunteer-opportunities.html",
+            foster: "https://www.animalprotectors.net/foster-a-pet.html",
+            donate: "https://www.animalprotectors.net/give-now.html"
+        },
+        involvement_verified: "2026-11-30",
         visitor_notes: "Appointments and services are by appointment only. Call before visiting.",
         source_url: "https://www.animalprotectors.net/contact.html",
         last_verified: "2026-11-07"
@@ -112,6 +142,12 @@ const ORGANIZATIONS = [
         description: "Municipal services for stray domestic animals, animal-related complaints, and public-safety wildlife situations within Pittsburgh city limits.",
         services: ["Animal control", "Stray animal services", "Municipal complaints", "Wildlife conflict response"],
         tags: ["Animal control", "Stray animals", "Wildlife conflict"],
+        involvement: {
+            volunteer: null,
+            foster: null,
+            donate: null
+        },
+        involvement_verified: "2026-11-30",
         visitor_notes: "After-hours emergency phone number. Service-area restrictions apply. No public intake address verified. This is not an adoption shelter or wildlife rehabilitation facility.",
         source_url: "https://www.pittsburghpa.gov/Safety/Animal-Care-Control",
         last_verified: "2026-11-07"
@@ -131,6 +167,12 @@ const ORGANIZATIONS = [
         description: "Bird conservation, native habitat protection, environmental education, and nature programs.",
         services: ["Bird conservation", "Environmental education", "Nature programs", "Habitat stewardship"],
         tags: ["Bird conservation", "Nature education", "Habitat stewardship"],
+        involvement: {
+            volunteer: "https://www.aswp.org/about-us/career-and-volunteer-opportunities/",
+            foster: null,
+            donate: "https://aswp.app.neoncrm.com/forms/20"
+        },
+        involvement_verified: "2026-11-30",
         visitor_notes: "Education and conservation site. Do not bring injured animals here without confirming that they accept them.",
         source_url: "https://www.aswp.org/our-places/",
         last_verified: "2026-11-07"
@@ -150,6 +192,12 @@ const ORGANIZATIONS = [
         description: "Protects green spaces, biodiversity, and natural habitats across the Pittsburgh region.",
         services: ["Land preservation", "Habitat protection", "Nature education"],
         tags: ["Land preservation", "Habitat protection", "Nature education"],
+        involvement: {
+            volunteer: "https://alleghenylandtrust.org/volunteer/",
+            foster: null,
+            donate: "https://alleghenylandtrust.org/support/ways-to-give/"
+        },
+        involvement_verified: "2026-11-30",
         visitor_notes: "Office address is not a wildlife rescue intake location.",
         source_url: "https://alleghenylandtrust.org/connect/send-us-a-message/",
         last_verified: "2026-11-07"
@@ -169,6 +217,12 @@ const ORGANIZATIONS = [
         description: "Supports land and watershed conservation, biodiversity, and nature stewardship.",
         services: ["Land conservation", "Watershed conservation", "Biodiversity protection", "Nature stewardship"],
         tags: ["Habitat protection", "Land conservation", "Volunteering"],
+        involvement: {
+            volunteer: "https://waterlandlife.org/volunteer/",
+            foster: null,
+            donate: "https://waterlandlife.org/donate/"
+        },
+        involvement_verified: "2026-11-30",
         visitor_notes: "Headquarters is not an animal shelter or wildlife intake center.",
         source_url: "https://waterlandlife.org/about-us/contact-us/",
         last_verified: "2026-11-07"
@@ -188,6 +242,12 @@ const ORGANIZATIONS = [
         description: "Bird education, avian conservation programs, and public wildlife engagement.",
         services: ["Bird education", "Avian conservation", "Public wildlife engagement"],
         tags: ["Bird conservation", "Wildlife education", "Visitor experiences"],
+        involvement: {
+            volunteer: "https://www.aviary.org/about-us/join-our-team/volunteer/",
+            foster: null,
+            donate: "https://www.aviary.org/support-our-work/donate/"
+        },
+        involvement_verified: "2026-11-30",
         visitor_notes: "Conservation education facility, not a general injured-wildlife drop-off site.",
         source_url: "https://www.aviary.org/contact-us/",
         last_verified: "2026-11-07"
@@ -207,6 +267,12 @@ const ORGANIZATIONS = [
         description: "Urban park habitat restoration, ecological stewardship, and environmental education.",
         services: ["Habitat restoration", "Ecological stewardship", "Environmental education"],
         tags: ["Habitat restoration", "Environmental volunteering", "Conservation education"],
+        involvement: {
+            volunteer: "https://pittsburghparks.org/volunteer/",
+            foster: null,
+            donate: "https://pittsburghparks.org/support/ways-to-give/"
+        },
+        involvement_verified: "2026-11-30",
         visitor_notes: "Administrative office and programs, not an animal rescue or intake location.",
         source_url: "https://www.pittsburghpa.gov/Resident-Services/Trash-Recycling/Environmental-Enforcement/Additional-Organization-Resources",
         last_verified: "2026-11-07"

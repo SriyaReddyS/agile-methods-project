@@ -79,6 +79,12 @@ function wantsLocalHelp(text) {
     return LOCAL_PATTERN.test(normalizeText(text));
 }
 
+// Ways to help each org confirmed on its own site (organization-data.js).
+function involvementList(org) {
+    const involvement = (org && org.involvement) || {};
+    return ["volunteer", "foster", "donate"].filter(function (key) { return Boolean(involvement[key]); });
+}
+
 // Public display shape for directory entries. Websites come from the
 // verified organization-data.js directory, never from the model.
 function publicOrgList(organizations) {
@@ -91,6 +97,7 @@ function publicOrgList(organizations) {
                 category: org.category || "",
                 description: org.description || "",
                 services: Array.isArray(org.services) ? org.services : [],
+                waysToHelp: involvementList(org),
                 website: org.website
             };
         });
@@ -389,6 +396,13 @@ function buildSpeciesContext(animal) {
             estimateDate: animal.population.asOf || MISSING,
             sources: Array.isArray(animal.population.sources) ? animal.population.sources : []
         } : MISSING,
+        // IUCN population trend and past Red List categories (conservation-trends.js).
+        conservationTrend: animal.trend ? {
+            populationTrend: animal.trend.population || MISSING,
+            assessedYear: animal.trend.assessed || MISSING,
+            redListHistory: Array.isArray(animal.trend.history) ? animal.trend.history : [],
+            sources: animal.trend.sourceId ? [animal.trend.sourceId] : []
+        } : MISSING,
         localActionsPittsburgh: Array.isArray(animal.localActions) && animal.localActions.length
             ? animal.localActions.map(function (action) {
                 return {
@@ -445,7 +459,8 @@ function buildOrgDirectoryBlock(organizations) {
     const lines = orgs.map(function (org) {
         const services = org.services.length ? " Services: " + org.services.join(", ") + "." : "";
         const category = org.category ? " (" + org.category + ")" : "";
-        return "- " + org.name + category + "." + services + " Website: " + org.website;
+        return "- " + org.name + category + "." + services +
+            (org.waysToHelp.length ? " Ways to help: " + org.waysToHelp.join(", ") + "." : "") + " Website: " + org.website;
     }).join("\n");
 
     return [

@@ -69,6 +69,15 @@ The widget shows a loading message while waiting, keeps suggested questions visi
 **New chat** button that clears history and context, and shows a friendly message (keeping
 your text for retry) when the API fails or is unreachable.
 
+The conversation is saved in the browser tab (`sessionStorage`, key `wg-chat-v1`), so it
+follows visitors from page to page. It is cleared when the tab closes, when **New chat** is
+pressed, or after 2 hours. On a profile page the chat switches to that page's species.
+Links under restored answers are rebuilt from `animal-data.js` and `organization-data.js`,
+never from stored text. If storage is blocked, the chat still works without saving.
+
+Browser test for this (needs Playwright): run `CHATBOT_MODE=mock PORT=8001 node server/server.js`,
+then `SITE_URL=http://127.0.0.1:8001/ node scripts/chat-smoke.cjs`.
+
 ### Configuration
 
 Copy `.env.example` to `.env` and fill in values. `.env` is git-ignored: never commit it.
@@ -105,6 +114,41 @@ npm test
 
 Runs the Node built-in test runner on `tests/`. Tests use mocked LLM responses and make no
 network calls.
+
+### Monitoring
+
+The Node server writes one JSON line per request to stdout:
+
+```json
+{"ts":"2026-11-30T16:00:00.000Z","method":"POST","path":"/api/chat","status":200,"ms":812,"kind":"chat"}
+```
+
+Lines never include IP addresses, headers, questions, answers, or API keys. Provider
+failures also log their error class and status (no message text).
+
+| Endpoint | Shows |
+|---|---|
+| `GET /api/health` | `status: "ok"`, version, uptime, chatbot mode/provider/model, species and organization counts. Use it for uptime checks. |
+| `GET /api/metrics` | Since start-up: requests by kind and status class, chat replies by mode, chat errors by code (`rate_limited`, `provider_timeout`, …), and p50/p95 chat latency over the last 200 replies. |
+
+Counters are in memory and reset when the server restarts.
+
+### Conservation trends (IUCN)
+
+Profile pages show a **Conservation Trend** section (population trend and Red List history)
+for species listed in `conservation-trends.js`. That file is generated; don't edit it by hand.
+
+IUCN's website blocks automated reading, so the data comes from the IUCN Red List API:
+
+1. Get a free non-commercial token at https://api.iucnredlist.org/ and add
+   `IUCN_API_TOKEN=...` to `.env` (git-ignored).
+2. Run `node --env-file=.env scripts/fetch-iucn-trends.cjs --check` and compare a few species
+   with iucnredlist.org in a browser.
+3. Run it without `--check` to write `conservation-trends.js`, then commit that file.
+
+The script also lists species where IUCN has a newer assessment than `animal-data.js` cites.
+Review those profiles' status by hand. `scripts/validate-profiles.cjs` warns while any species
+has no trend data.
 
 ### Deployment
 

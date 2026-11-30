@@ -109,6 +109,27 @@ function createSection(animalId, key, headingText) {
    Profile parts
 ================================== */
 
+// Region links: open the directory filtered to other animals in that region.
+function createRegionLinks(animal) {
+    const regions = (animal.range && animal.range.regions) || [];
+    const labels = typeof REGION_LABELS !== "undefined" ? REGION_LABELS : {};
+    const list = createTextElement("ul", "profile-regions");
+
+    list.setAttribute("aria-label", "Regions");
+
+    regions.forEach(function (region) {
+        const item = document.createElement("li");
+        const link = createTextElement("a", null, labels[region] || region);
+
+        link.href = "animals.html?region=" + encodeURIComponent(region);
+        link.title = "More animals in " + (labels[region] || region);
+        item.appendChild(link);
+        list.appendChild(item);
+    });
+
+    return list;
+}
+
 // Photo, or a labelled placeholder when no licensed photo exists yet.
 function createAnimalMedia(animal) {
     const figure = createTextElement("figure", "profile-media");
@@ -213,6 +234,54 @@ function createStatusBadge(status, citationTools) {
     return wrapper;
 }
 
+// "Conservation Trend": population trend badge plus a text timeline of
+// past Red List categories (no colour-only meaning).
+function createTrendSection(animal, trend, citationTools) {
+    const section = createSection(animal.id, "trend", "Conservation Trend");
+    const sources = trend.sourceId ? [trend.sourceId] : [];
+
+    if (trend.population) {
+        const summary = createTextElement("p", "trend-summary");
+        summary.appendChild(document.createTextNode("Population trend: "));
+        summary.appendChild(createTextElement(
+            "span",
+            "trend-badge trend-" + trend.population.toLowerCase(),
+            trend.population
+        ));
+        summary.appendChild(document.createTextNode(
+            trend.assessed ? " (IUCN assessment, " + trend.assessed + ")" : " (IUCN assessment)"
+        ));
+        summary.appendChild(createCitations(sources, citationTools.numbers, citationTools.lookup));
+        section.appendChild(summary);
+    }
+
+    if (Array.isArray(trend.history) && trend.history.length) {
+        section.appendChild(createTextElement("h3", "trend-history-title", "Red List history"));
+        const list = createTextElement("ol", "trend-history");
+
+        trend.history.forEach(function (entry) {
+            const item = document.createElement("li");
+            item.appendChild(createTextElement("span", "trend-year", String(entry.year)));
+            item.appendChild(document.createTextNode(
+                " " + entry.label + (entry.code && entry.code !== entry.label ? " (" + entry.code + ")" : "")
+            ));
+            list.appendChild(item);
+        });
+
+        section.appendChild(list);
+    }
+
+    if (trend.retrieved) {
+        section.appendChild(createTextElement(
+            "p",
+            "population-date",
+            "Retrieved from the IUCN Red List on " + trend.retrieved + ". Trends change; check the source for newer assessments."
+        ));
+    }
+
+    return section;
+}
+
 function createSourceList(animal) {
     const section = createSection(animal.id, "sources", "Sources");
     const list = createTextElement("ol", "source-list");
@@ -312,6 +381,7 @@ function renderAnimalProfile(animal, container) {
 
     habitat.appendChild(createCitedParagraph(animal.habitat, null, citationTools));
     range.appendChild(createCitedParagraph(animal.range, null, citationTools));
+    range.appendChild(createRegionLinks(animal));
     factsGrid.appendChild(habitat);
     factsGrid.appendChild(range);
     article.appendChild(factsGrid);
@@ -394,6 +464,12 @@ function renderAnimalProfile(animal, container) {
             createCitedParagraph(animal.population, null, citationTools)
         );
         article.appendChild(population);
+    }
+
+    // IUCN population trend and Red List history (conservation-trends.js)
+    const trend = typeof CONSERVATION_TRENDS !== "undefined" ? CONSERVATION_TRENDS[animal.id] : null;
+    if (trend) {
+        article.appendChild(createTrendSection(animal, trend, citationTools));
     }
 
     article.appendChild(createSourceList(animal));
