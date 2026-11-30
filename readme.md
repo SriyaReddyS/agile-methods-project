@@ -133,6 +133,23 @@ failures also log their error class and status (no message text).
 
 Counters are in memory and reset when the server restarts.
 
+### Conservation trends (IUCN)
+
+Profile pages show a **Conservation Trend** section (population trend and Red List history)
+for species listed in `conservation-trends.js`. That file is generated; don't edit it by hand.
+
+IUCN's website blocks automated reading, so the data comes from the IUCN Red List API:
+
+1. Get a free non-commercial token at https://api.iucnredlist.org/ and add
+   `IUCN_API_TOKEN=...` to `.env` (git-ignored).
+2. Run `node --env-file=.env scripts/fetch-iucn-trends.cjs --check` and compare a few species
+   with iucnredlist.org in a browser.
+3. Run it without `--check` to write `conservation-trends.js`, then commit that file.
+
+The script also lists species where IUCN has a newer assessment than `animal-data.js` cites.
+Review those profiles' status by hand. `scripts/validate-profiles.cjs` warns while any species
+has no trend data.
+
 ### Deployment
 
 Static hosting alone (for example GitHub Pages) cannot run `/api/chat`. To deploy the

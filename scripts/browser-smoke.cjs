@@ -249,6 +249,25 @@ async function checkViewport(browser, viewport) {
         assert.ok(await offline.locator("#organization-grid .organization-card").count() > 0);
         await offline.close();
         console.log("PASS map fallback when Leaflet is blocked");
+        // Trend section: rendered from conservation-trends.js, hidden when a species has none.
+        // TEST FIXTURE ONLY (not real IUCN data): served in place of the real file.
+        const trendPage = await browser.newPage();
+        await trendPage.route("**/conservation-trends.js", route => route.fulfill({
+            contentType: "text/javascript",
+            body: 'const CONSERVATION_TRENDS = {"amur-leopard": {"population": "Decreasing", "assessed": 2000, ' +
+                '"history": [{"year": 1990, "code": "E", "label": "Endangered (pre-1994 category)"}, ' +
+                '{"year": 2000, "code": "CR", "label": "Critically Endangered"}], ' +
+                '"sourceId": "' + animals[0].status.sources[0] + '", "retrieved": "2000-01-01"}};'
+        }));
+        await trendPage.goto(new URL("animal.html?id=" + animals[0].id, base).href, { waitUntil: "load" });
+        assert.equal(await trendPage.locator(".trend-badge").textContent(), "Decreasing");
+        assert.equal(await trendPage.locator(".trend-history li").count(), 2);
+        assert.equal(await trendPage.locator(".profile-trend .citation a").count(), 1);
+        await trendPage.goto(new URL("animal.html?id=" + animals[1].id, base).href, { waitUntil: "load" });
+        assert.equal(await trendPage.locator(".profile-trend").count(), 0);
+        await trendPage.close();
+        console.log("PASS trend section renders from data and is hidden without it");
+
         if (process.env.BROWSER_EVIDENCE) fs.writeFileSync(process.env.BROWSER_EVIDENCE, JSON.stringify(evidence, null, 2) + "\n");
     } finally {
         await browser.close();
