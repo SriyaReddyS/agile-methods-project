@@ -155,14 +155,40 @@ document.addEventListener("DOMContentLoaded", function () {
     const clearButton = document.getElementById("clear-animal-search");
     const statusFilter = document.getElementById("status-filter");
     const habitatFilter = document.getElementById("habitat-filter");
+    const regionFilter = document.getElementById("region-filter");
     const resetButton = document.getElementById("reset-filters");
 
     if (container && typeof ANIMALS !== "undefined") {
+
+        // Region options come from the data, so a new region needs no HTML change.
+        if (regionFilter && typeof REGION_LABELS !== "undefined") {
+            Object.keys(REGION_LABELS).forEach(function (key) {
+                const option = document.createElement("option");
+                option.value = key;
+                option.textContent = REGION_LABELS[key];
+                regionFilter.appendChild(option);
+            });
+        }
+
+        // Shareable links: animals.html?region=asia&habitat=marine&status=Endangered
+        const params = new URLSearchParams(window.location.search);
+        [[statusFilter, "status"], [habitatFilter, "habitat"], [regionFilter, "region"]]
+            .forEach(function (pair) {
+                const select = pair[0];
+                const value = params.get(pair[1]);
+                const known = select && Array.prototype.some.call(select.options, function (option) {
+                    return option.value === value;
+                });
+                if (known) {
+                    select.value = value;
+                }
+            });
 
         function updateAnimalCards() {
             const keyword = searchInput ? searchInput.value.toLowerCase().trim() : "";
             const selectedStatus = statusFilter ? statusFilter.value : "all";
             const selectedHabitat = habitatFilter ? habitatFilter.value : "all";
+            const selectedRegion = regionFilter ? regionFilter.value : "all";
 
             const filteredAnimals = ANIMALS.filter(function (animal) {
                 const matchesName = animal.commonName.toLowerCase().includes(keyword);
@@ -173,7 +199,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 const matchesHabitat = selectedHabitat === "all" ||
                     animal.habitat.filters?.includes(selectedHabitat);
 
-                return matchesName && matchesStatus && matchesHabitat;
+                const matchesRegion = selectedRegion === "all" ||
+                    Boolean(animal.range && animal.range.regions &&
+                        animal.range.regions.includes(selectedRegion));
+
+                return matchesName && matchesStatus && matchesHabitat && matchesRegion;
             });
 
             renderAnimalCards(filteredAnimals, container);
@@ -191,6 +221,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (habitatFilter) {
             habitatFilter.addEventListener("change", updateAnimalCards);
+        }
+
+        if (regionFilter) {
+            regionFilter.addEventListener("change", updateAnimalCards);
         }
 
         if (clearButton && searchInput) {
@@ -212,6 +246,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 if (habitatFilter) {
                     habitatFilter.value = "all";
+                }
+
+                if (regionFilter) {
+                    regionFilter.value = "all";
                 }
 
                 updateAnimalCards();

@@ -17,6 +17,10 @@
      freshwater, marine (must match animals.html
      #habitat-filter). Every species needs at least one,
      taken from its sourced habitat.text.
+   - range.regions: geographic regions for the directory's
+     Region filter; keys of REGION_LABELS below. Every
+     species needs at least one, taken from its sourced
+     range.text.
    - population: optional. Always dated;
      estimates go stale, so re-check them.
    - image.src: null until a team-owned or
@@ -27,6 +31,17 @@
    - sources: each fact lists the ids of
      the sources that support it.
 ================================== */
+
+// Region filter options (range.regions values) and their display names.
+const REGION_LABELS = {
+    "africa": "Africa",
+    "asia": "Asia",
+    "north-america": "North America",
+    "south-america": "Central & South America",
+    "oceania": "Australia & Oceania",
+    "polar": "Polar Regions",
+    "oceans": "Oceans Worldwide"
+};
 
 const ANIMALS = [
 {
@@ -64,7 +79,10 @@ const ANIMALS = [
         },
         range: {
             text: "Found only in the Russian Far East and Northeast China. Some individuals use land on both sides of the Russia–China border.",
-            sources: ["wcs-amur-leopard"]
+            sources: ["wcs-amur-leopard"],
+            regions: [
+                "asia"
+            ]
         },
         threats: [
             { text: "Habitat loss", sources: ["wcs-amur-leopard"] },
@@ -156,7 +174,10 @@ const ANIMALS = [
         },
         range: {
             text: "Warm waters of the Atlantic, Pacific, and Indian Oceans. In U.S. waters and nearby, it is widely distributed in the Caribbean Sea and western Atlantic Ocean.",
-            sources: ["noaa-hawksbill", "fws-hawksbill"]
+            sources: ["noaa-hawksbill", "fws-hawksbill"],
+            regions: [
+                "oceans"
+            ]
         },
         threats: [
             { text: "Illegal trade in tortoiseshell, turtles, and eggs", sources: ["noaa-hawksbill", "fws-hawksbill"] },
@@ -265,6 +286,9 @@ const ANIMALS = [
             sources: [
                 "iucn-orangutan",
                 "apes-atlas-orangutan"
+            ],
+            regions: [
+                "asia"
             ]
         },
         threats: [
@@ -384,6 +408,9 @@ const ANIMALS = [
             "text": "Central and West Africa, especially the Congo Basin.",
             "sources": [
                 "primary-african-forest-elephant"
+            ],
+            "regions": [
+                "africa"
             ]
         },
         "threats": [
@@ -506,6 +533,9 @@ const ANIMALS = [
             "sources": [
                 "primary-vaquita",
                 "iucn-vaquita"
+            ],
+            "regions": [
+                "north-america"
             ]
         },
         "threats": [
@@ -640,6 +670,9 @@ const ANIMALS = [
             "sources": [
                 "primary-javan-rhino",
                 "iucn-javan-rhino"
+            ],
+            "regions": [
+                "asia"
             ]
         },
         "threats": [
@@ -773,6 +806,9 @@ const ANIMALS = [
             "sources": [
                 "primary-sumatran-rhino",
                 "iucn-sumatran-rhino"
+            ],
+            "regions": [
+                "asia"
             ]
         },
         "threats": [
@@ -906,6 +942,9 @@ const ANIMALS = [
             "sources": [
                 "primary-saola",
                 "iucn-saola"
+            ],
+            "regions": [
+                "asia"
             ]
         },
         "threats": [
@@ -1037,6 +1076,9 @@ const ANIMALS = [
             "text": "Endemic to the Philippines, with records on Luzon, Samar, Leyte and Mindanao.",
             "sources": [
                 "iucn-philippine-eagle"
+            ],
+            "regions": [
+                "asia"
             ]
         },
         "threats": [
@@ -1169,6 +1211,9 @@ const ANIMALS = [
             "sources": [
                 "primary-sunda-pangolin",
                 "iucn-sunda-pangolin"
+            ],
+            "regions": [
+                "asia"
             ]
         },
         "threats": [
@@ -1302,6 +1347,9 @@ const ANIMALS = [
             "sources": [
                 "primary-cross-river-gorilla",
                 "iucn-cross-river-gorilla"
+            ],
+            "regions": [
+                "africa"
             ]
         },
         "threats": [
@@ -1435,6 +1483,9 @@ const ANIMALS = [
             "sources": [
                 "primary-red-panda",
                 "iucn-red-panda"
+            ],
+            "regions": [
+                "asia"
             ]
         },
         "threats": [
@@ -1569,6 +1620,9 @@ const ANIMALS = [
             "sources": [
                 "primary-tiger",
                 "iucn-tiger"
+            ],
+            "regions": [
+                "asia"
             ]
         },
         "threats": [
@@ -1702,6 +1756,9 @@ const ANIMALS = [
             "sources": [
                 "primary-asian-elephant",
                 "iucn-asian-elephant"
+            ],
+            "regions": [
+                "asia"
             ]
         },
         "threats": [
@@ -1834,6 +1891,9 @@ const ANIMALS = [
             "sources": [
                 "primary-blue-whale",
                 "iucn-blue-whale"
+            ],
+            "regions": [
+                "oceans"
             ]
         },
         "threats": [
@@ -1966,6 +2026,9 @@ const ANIMALS = [
             "sources": [
                 "primary-whale-shark",
                 "iucn-whale-shark"
+            ],
+            "regions": [
+                "oceans"
             ]
         },
         "threats": [
@@ -2098,6 +2161,9 @@ const ANIMALS = [
             "sources": [
                 "primary-kemps-ridley-sea-turtle",
                 "iucn-kemps-ridley-sea-turtle"
+            ],
+            "regions": [
+                "north-america"
             ]
         },
         "threats": [
@@ -2230,6 +2296,9 @@ const ANIMALS = [
             "sources": [
                 "primary-snow-leopard",
                 "iucn-snow-leopard"
+            ],
+            "regions": [
+                "asia"
             ]
         },
         "threats": [
@@ -2363,6 +2432,9 @@ const ANIMALS = [
             "sources": [
                 "primary-giant-panda",
                 "iucn-giant-panda"
+            ],
+            "regions": [
+                "asia"
             ]
         },
         "threats": [
@@ -2494,6 +2566,11 @@ const ANIMALS = [
             "text": "Circumpolar Arctic across Alaska (United States), Canada, Greenland (Kingdom of Denmark), Norway and Russia.",
             "sources": [
                 "iucn-polar-bear"
+            ],
+            "regions": [
+                "polar",
+                "north-america",
+                "asia"
             ]
         },
         "threats": [
@@ -2623,6 +2700,9 @@ const ANIMALS = [
         "text": "Scattered populations in sub-Saharan Africa, primarily in eastern and southern Africa.",
         "sources": [
             "iucn-african-savanna-elephant"
+        ],
+        "regions": [
+            "africa"
         ]
     },
     "threats": [
@@ -2717,6 +2797,9 @@ const ANIMALS = [
         "text": "Fragmented range south of the Sahara, with strongholds in eastern and southern Africa.",
         "sources": [
             "iucn-african-wild-dog"
+        ],
+        "regions": [
+            "africa"
         ]
     },
     "threats": [
@@ -2811,6 +2894,9 @@ const ANIMALS = [
         "text": "Borneo, in Indonesian Kalimantan and the Malaysian states of Sabah and Sarawak.",
         "sources": [
             "iucn-bornean-orangutan"
+        ],
+        "regions": [
+            "asia"
         ]
     },
     "threats": [
@@ -2906,6 +2992,9 @@ const ANIMALS = [
         "text": "A fragmented belt of equatorial Africa from West Africa to Uganda and western Tanzania.",
         "sources": [
             "iucn-chimpanzee"
+        ],
+        "regions": [
+            "africa"
         ]
     },
     "threats": [
@@ -3001,6 +3090,9 @@ const ANIMALS = [
         "text": "Eastern Democratic Republic of the Congo, including Kahuzi-Biega and Maiko national parks.",
         "sources": [
             "iucn-eastern-lowland-gorilla"
+        ],
+        "regions": [
+            "africa"
         ]
     },
     "threats": [
@@ -3098,6 +3190,9 @@ const ANIMALS = [
         "sources": [
             "iucn-fin-whale",
             "noaa-fin-whale"
+        ],
+        "regions": [
+            "oceans"
         ]
     },
     "threats": [
@@ -3201,6 +3296,9 @@ const ANIMALS = [
         "text": "Fragmented populations in tropical South America east of the Andes, including the Amazon and Orinoco basins and the Pantanal.",
         "sources": [
             "iucn-giant-otter"
+        ],
+        "regions": [
+            "south-america"
         ]
     },
     "threats": [
@@ -3298,6 +3396,9 @@ const ANIMALS = [
         "sources": [
             "iucn-green-sea-turtle",
             "noaa-green-turtle"
+        ],
+        "regions": [
+            "oceans"
         ]
     },
     "threats": [
@@ -3404,6 +3505,9 @@ const ANIMALS = [
         "sources": [
             "iucn-hector-s-dolphin",
             "doc-hectors-dolphin"
+        ],
+        "regions": [
+            "oceania"
         ]
     },
     "threats": [
@@ -3507,6 +3611,9 @@ const ANIMALS = [
         "text": "South Asia, including India, Pakistan, Nepal and Sri Lanka.",
         "sources": [
             "iucn-indian-pangolin"
+        ],
+        "regions": [
+            "asia"
         ]
     },
     "threats": [
@@ -3602,6 +3709,9 @@ const ANIMALS = [
         "text": "The Indus river system in Pakistan and the Beas River in India.",
         "sources": [
             "iucn-indus-river-dolphin"
+        ],
+        "regions": [
+            "asia"
         ]
     },
     "threats": [
@@ -3697,6 +3807,10 @@ const ANIMALS = [
         "text": "Patchily from Mexico through Central America and much of tropical South America to northern Argentina, with occasional records in the southwestern United States.",
         "sources": [
             "iucn-jaguar"
+        ],
+        "regions": [
+            "north-america",
+            "south-america"
         ]
     },
     "threats": [
@@ -3792,6 +3906,9 @@ const ANIMALS = [
         "text": "The Virunga Massif across Rwanda, Uganda and the Democratic Republic of the Congo, and the Bwindi–Sarambwe area of Uganda and the Democratic Republic of the Congo.",
         "sources": [
             "iucn-mountain-gorilla"
+        ],
+        "regions": [
+            "africa"
         ]
     },
     "threats": [
@@ -3889,6 +4006,9 @@ const ANIMALS = [
         "sources": [
             "iucn-north-atlantic-right-whale",
             "noaa-right-whale"
+        ],
+        "regions": [
+            "north-america"
         ]
     },
     "threats": [
@@ -3992,6 +4112,10 @@ const ANIMALS = [
         "text": "Southern South America and islands in the South Atlantic, including the Falkland Islands, with other breeding populations on southern Indian and Pacific islands under the IUCN taxon scope.",
         "sources": [
             "iucn-southern-rockhopper-penguin"
+        ],
+        "regions": [
+            "south-america",
+            "oceans"
         ]
     },
     "threats": [
@@ -4086,6 +4210,9 @@ const ANIMALS = [
         "text": "Fragmented populations on Sumatra, Indonesia.",
         "sources": [
             "iucn-sumatran-elephant"
+        ],
+        "regions": [
+            "asia"
         ]
     },
     "threats": [
@@ -4180,6 +4307,9 @@ const ANIMALS = [
         "text": "Scattered populations in eastern and southern Africa, including Kenya, Tanzania, Namibia, Zimbabwe and South Africa.",
         "sources": [
             "iucn-black-rhino"
+        ],
+        "regions": [
+            "africa"
         ]
     },
     "threats": [
@@ -4281,6 +4411,9 @@ const ANIMALS = [
         "text": "Circumglobal in tropical, subtropical and some warm-temperate seas.",
         "sources": [
             "iucn-tiger-shark"
+        ],
+        "regions": [
+            "oceans"
         ]
     },
     "threats": [
@@ -4375,6 +4508,10 @@ const ANIMALS = [
         "text": "Fragmented range in sub-Saharan Africa. The species also survives in and around India’s Gir landscape.",
         "sources": [
             "iucn-african-lion"
+        ],
+        "regions": [
+            "africa",
+            "asia"
         ]
     },
     "threats": [
@@ -4469,6 +4606,10 @@ const ANIMALS = [
         "text": "Scattered populations mainly in eastern and southern Africa, with smaller populations elsewhere in Africa and a remnant in Iran.",
         "sources": [
             "iucn-cheetah"
+        ],
+        "regions": [
+            "africa",
+            "asia"
         ]
     },
     "threats": [
@@ -4563,6 +4704,9 @@ const ANIMALS = [
         "text": "From the Himalayan foothills and southern China through mainland Southeast Asia to Peninsular Malaysia.",
         "sources": [
             "iucn-clouded-leopard"
+        ],
+        "regions": [
+            "asia"
         ]
     },
     "threats": [
@@ -4658,6 +4802,9 @@ const ANIMALS = [
         "text": "Fragmented range in South, Southeast and parts of East Asia, with strongholds in India and parts of mainland Southeast Asia.",
         "sources": [
             "iucn-dhole"
+        ],
+        "regions": [
+            "asia"
         ]
     },
     "threats": [
@@ -4752,6 +4899,9 @@ const ANIMALS = [
         "text": "A few river systems in India and Nepal, including the Chambal and tributaries in the Ganges system.",
         "sources": [
             "iucn-gharial"
+        ],
+        "regions": [
+            "asia"
         ]
     },
     "threats": [
@@ -4847,6 +4997,9 @@ const ANIMALS = [
         "text": "A small portion of the Atlantic Forest in Rio de Janeiro state, Brazil.",
         "sources": [
             "iucn-golden-lion-tamarin"
+        ],
+        "regions": [
+            "south-america"
         ]
     },
     "threats": [
@@ -4942,6 +5095,9 @@ const ANIMALS = [
         "text": "Protected areas and adjoining landscapes in northern India and southern Nepal, including Assam and the Terai.",
         "sources": [
             "iucn-greater-one-horned-rhinoceros"
+        ],
+        "regions": [
+            "asia"
         ]
     },
     "threats": [
@@ -5036,6 +5192,9 @@ const ANIMALS = [
         "text": "Patchily across sub-Saharan Africa, with major populations in eastern and southern Africa.",
         "sources": [
             "iucn-hippopotamus"
+        ],
+        "regions": [
+            "africa"
         ]
     },
     "threats": [
@@ -5130,6 +5289,9 @@ const ANIMALS = [
         "text": "Sumatra and parts of mainland Southeast Asia, primarily the Malay Peninsula, Thailand and southern Myanmar.",
         "sources": [
             "iucn-malayan-tapir"
+        ],
+        "regions": [
+            "asia"
         ]
     },
     "threats": [
@@ -5229,6 +5391,11 @@ const ANIMALS = [
         "sources": [
             "iucn-monarch-butterfly",
             "fws-monarch"
+        ],
+        "regions": [
+            "north-america",
+            "south-america",
+            "oceania"
         ]
     },
     "threats": [
@@ -5341,6 +5508,9 @@ const ANIMALS = [
         "text": "Endemic to the Democratic Republic of the Congo, primarily in northern and northeastern forests, including the Ituri Forest.",
         "sources": [
             "iucn-okapi"
+        ],
+        "regions": [
+            "africa"
         ]
     },
     "threats": [
@@ -5436,6 +5606,9 @@ const ANIMALS = [
         "text": "Fragmented Upper Guinean forests in Liberia, Sierra Leone, Guinea and Côte d’Ivoire.",
         "sources": [
             "iucn-pygmy-hippopotamus"
+        ],
+        "regions": [
+            "africa"
         ]
     },
     "threats": [

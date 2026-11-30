@@ -104,6 +104,21 @@ async function checkViewport(browser, viewport) {
             assert.deepEqual(await cards.locator("h3").allTextContents(),
                 animals.filter(a => a.habitat.filters?.includes(tag)).map(a => a.commonName));
         }
+        await reset.click();
+
+        const region = page.locator("#region-filter");
+        const regionKeys = await region.locator("option").evaluateAll(nodes =>
+            nodes.map(node => node.value).filter(value => value !== "all"));
+        assert.ok(regionKeys.length > 0, "region options rendered");
+        assert.ok(animals.every(a => a.range.regions.some(r => regionKeys.includes(r))),
+            "every animal is reachable by a region option");
+        for (const key of regionKeys) {
+            await region.selectOption(key);
+            assert.deepEqual(await cards.locator("h3").allTextContents(),
+                animals.filter(a => a.range.regions.includes(key)).map(a => a.commonName), key);
+        }
+        await reset.click();
+        assert.equal(await region.inputValue(), "all");
         await habitat.selectOption("marine");
         assert.equal(await cards.getByRole("heading", { name: "Blue Whale", exact: true }).count(), 1);
         await reset.click();
@@ -134,8 +149,18 @@ async function checkViewport(browser, viewport) {
             const expected = [...routes.slice(Math.max(0, index - 1), index), "animals.html", ...routes.slice(index + 1, index + 2)];
             const actual = await pagination.getByRole("link").evaluateAll(nodes => nodes.map(node => node.getAttribute("href")));
             assert.deepEqual(actual, expected);
+            assert.deepEqual(await page.locator(".profile-regions a").evaluateAll(nodes => nodes.map(node => node.getAttribute("href"))),
+                animal.range.regions.map(r => "animals.html?region=" + r), animal.id + " region links");
             if (animal.id === "african-savanna-elephant") await capture(page, "profile-" + viewport.width);
         }
+
+        // Region link on a profile opens the directory already filtered to that region.
+        await page.locator(".profile-regions a").first().click();
+        await page.waitForURL("**/animals.html?region=" + animals.at(-1).range.regions[0]);
+        assert.equal(await page.locator("#region-filter").inputValue(), animals.at(-1).range.regions[0]);
+        assert.deepEqual(await page.locator(".animal-card h3").allTextContents(),
+            animals.filter(a => a.range.regions.includes(animals.at(-1).range.regions[0])).map(a => a.commonName));
+        await page.goBack();
 
         await page.getByRole("link", { name: "Previous Animal" }).click();
         await page.waitForURL("**/" + routes.at(-2));

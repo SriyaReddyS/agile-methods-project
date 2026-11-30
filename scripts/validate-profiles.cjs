@@ -10,7 +10,7 @@ const read = name => fs.readFileSync(path.join(root, name), "utf8");
 const jsFiles = ["animal-data.js", "animal-cards.js", "animal-detail.js", "home-animals.js", "script.js", "chatbot.js", "organization-data.js", "organization-cards.js", "server/organizations.js"];
 for (const file of jsFiles) new vm.Script(read(file), { filename: file });
 const context = vm.createContext({});
-vm.runInContext(read("animal-data.js") + "\nthis.profiles = ANIMALS;", context);
+vm.runInContext(read("animal-data.js") + "\nthis.profiles = ANIMALS; this.regionLabels = REGION_LABELS;", context);
 const animals = context.profiles;
 assert.equal(animals.length, 50, "Expected exactly 50 profiles");
 assert.equal(new Set(animals.map(a => a.scientificName.trim().toLowerCase())).size, 50, "Duplicate scientific names");
@@ -21,6 +21,13 @@ const habitatOptions = [...read("animals.html").match(/<select id="habitat-filte
   .matchAll(/<option value="([^"]+)"/g)].map(m => m[1]).filter(v => v !== "all");
 for (const option of habitatOptions) {
   assert.ok(animals.some(a => a.habitat.filters?.includes(option)), "No species for habitat option " + option);
+}
+// Every region option must match at least one species, and every species needs a known region.
+const regionKeys = Object.keys(context.regionLabels);
+for (const key of regionKeys) assert.ok(animals.some(a => a.range.regions?.includes(key)), "No species for region " + key);
+for (const a of animals) {
+  assert.ok(Array.isArray(a.range.regions) && a.range.regions.length, a.id + " missing range.regions");
+  for (const r of a.range.regions) assert.ok(regionKeys.includes(r), a.id + " unknown region " + r);
 }
 for (const a of animals) {
   assert.ok(Array.isArray(a.habitat.filters) && a.habitat.filters.length, a.id + " missing habitat.filters");

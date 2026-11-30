@@ -109,6 +109,27 @@ function createSection(animalId, key, headingText) {
    Profile parts
 ================================== */
 
+// Region links: open the directory filtered to other animals in that region.
+function createRegionLinks(animal) {
+    const regions = (animal.range && animal.range.regions) || [];
+    const labels = typeof REGION_LABELS !== "undefined" ? REGION_LABELS : {};
+    const list = createTextElement("ul", "profile-regions");
+
+    list.setAttribute("aria-label", "Regions");
+
+    regions.forEach(function (region) {
+        const item = document.createElement("li");
+        const link = createTextElement("a", null, labels[region] || region);
+
+        link.href = "animals.html?region=" + encodeURIComponent(region);
+        link.title = "More animals in " + (labels[region] || region);
+        item.appendChild(link);
+        list.appendChild(item);
+    });
+
+    return list;
+}
+
 // Photo, or a labelled placeholder when no licensed photo exists yet.
 function createAnimalMedia(animal) {
     const figure = createTextElement("figure", "profile-media");
@@ -312,6 +333,7 @@ function renderAnimalProfile(animal, container) {
 
     habitat.appendChild(createCitedParagraph(animal.habitat, null, citationTools));
     range.appendChild(createCitedParagraph(animal.range, null, citationTools));
+    range.appendChild(createRegionLinks(animal));
     factsGrid.appendChild(habitat);
     factsGrid.appendChild(range);
     article.appendChild(factsGrid);
