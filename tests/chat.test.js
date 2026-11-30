@@ -379,3 +379,27 @@ test("a model reply marked as no-data drops the page species' sources", async fu
     assert.deepEqual(result.species, []);
     assert.equal(result.speciesId, "amur-leopard", "page species is kept for later follow-ups");
 });
+
+test("species context includes the IUCN trend only when conservation-trends.js has one", function () {
+    const animal = JSON.parse(JSON.stringify(animals[0]));
+    assert.equal(chat.buildSpeciesContext(animal).conservationTrend, chat.buildSpeciesContext(animals[0]).conservationTrend);
+
+    // Test fixture, not real IUCN data.
+    animal.trend = {
+        population: "Decreasing",
+        assessed: 2000,
+        history: [{ year: 2000, code: "CR", label: "Critically Endangered" }],
+        sourceId: animal.status.sources[0],
+        retrieved: "2000-01-01"
+    };
+    const context = chat.buildSpeciesContext(animal);
+    assert.equal(context.conservationTrend.populationTrend, "Decreasing");
+    assert.deepEqual(context.conservationTrend.sources, [animal.status.sources[0]]);
+});
+
+test("loadTrends returns the generated trends object", function () {
+    const { loadTrends } = require("../server/animals");
+    const trends = loadTrends();
+    assert.equal(typeof trends, "object");
+    assert.ok(!Array.isArray(trends));
+});

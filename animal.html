@@ -6,72 +6,94 @@
     <link rel="icon" href="data:,">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Animal Profile | Wildlife Guardian</title>
+    <meta name="description" content="Species profile: conservation status, habitat, threats, and sources.">
+    <meta name="theme-color" content="#faf7f0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="animal-detail.css">
     <link rel="stylesheet" href="chatbot.css">
     <script src="script.js" defer></script>
     <script src="animal-data.js" defer></script>
+    <script src="conservation-trends.js" defer></script>
     <script src="animal-detail.js" defer></script>
     <script src="chatbot.js" defer></script>
 </head>
 
 <body>
 
-    <!-- Shared Header -->
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- Header and Navigation (repeated on every page) -->
     <header class="site-header">
         <nav class="navbar" aria-label="Main navigation">
 
             <a href="index.html" class="logo">
+                <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 22.5C9.5 15 14.5 9.5 22.5 9.5 22.5 17 17 22.5 9.5 22.5z" fill="currentColor"/><path d="M9.5 22.5l7.5-7.5" stroke="#faf7f0" stroke-width="1.5" stroke-linecap="round"/></svg>
                 Wildlife Guardian
             </a>
 
-            <!-- Mobile Menu Button -->
             <button
                 class="menu-toggle"
                 type="button"
                 aria-label="Toggle navigation"
                 aria-expanded="false"
                 aria-controls="primary-navigation">
-                ☰
+                <span class="menu-toggle-bars" aria-hidden="true"></span>
             </button>
 
-            <!-- Navigation Links -->
             <ul class="nav-links" id="primary-navigation">
-                <li>
-                    <a href="index.html">Home</a>
-                </li>
-                <li>
-                    <a href="animals.html">
-                        Explore Animals
-                    </a>
-                </li>
-                <li>
-                    <a href="index.html#about">
-                        About Us
-                    </a>
-                </li>
-                <li>
-                    <a href="#chatbot-panel" data-open-chatbot>
-                        Ask AI
-                    </a>
-                </li>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="animals.html">Explore Animals</a></li>
+                <li><a href="index.html#local-help">Help Near You</a></li>
+                <li><a href="index.html#about">About Us</a></li>
+                <li><a href="#chatbot-panel" data-open-chatbot>Ask AI</a></li>
             </ul>
 
         </nav>
     </header>
 
     <!-- Animal Profile: filled in by animal-detail.js from ?id=<species-id> -->
-    <main id="animal-profile" class="animal-profile">
+    <main id="main" class="animal-profile-main">
+        <div id="animal-profile" class="animal-profile">
         <noscript>
             <p class="profile-message">
                 Please enable JavaScript to view animal profiles.
             </p>
         </noscript>
+        </div>
     </main>
 
-    <!-- Footer -->
+    <!-- Footer (repeated on every page) -->
     <footer class="site-footer">
-        <p>Wildlife Guardian | Team 5</p>
+        <div class="wrap">
+            <div class="footer-inner">
+                <div>
+                    <a href="index.html" class="logo">
+                        <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 22.5C9.5 15 14.5 9.5 22.5 9.5 22.5 17 17 22.5 9.5 22.5z" fill="currentColor"/><path d="M9.5 22.5l7.5-7.5" stroke="#15291d" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        Wildlife Guardian
+                    </a>
+                    <p class="footer-tagline">Discover. Learn. Protect.</p>
+                </div>
+                <nav aria-label="Footer">
+                    <p class="footer-heading">Explore</p>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="animals.html">Animal directory</a></li>
+                        <li><a href="index.html#local-help">Help near you</a></li>
+                        <li><a href="index.html#about">Our mission</a></li>
+                    </ul>
+                </nav>
+                <div>
+                    <p class="footer-heading">Sources and photos</p>
+                    <p>Conservation statuses come from the IUCN Red List. Each species profile lists its sources, and each photo shows its credit and licence.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>Wildlife Guardian | Team 5</p>
+            </div>
+        </div>
     </footer>
 
 </body>

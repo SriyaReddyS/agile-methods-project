@@ -5,6 +5,11 @@
     <link rel="icon" href="data:,">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wildlife Guardian | Home</title>
+    <meta name="description" content="Discover endangered animals, learn why they are threatened, and find ways to help wildlife from Pittsburgh.">
+    <meta name="theme-color" content="#faf7f0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="chatbot.css">
     <script src="script.js" defer></script>
@@ -12,188 +17,254 @@
     <script src="animal-cards.js" defer></script>
     <script src="home-animals.js" defer></script>
     <script src="chatbot.js" defer></script>
-
-
     <script src="organization-data.js" defer></script>
     <script src="organization-cards.js" defer></script>
-
 </head>
 
 <body>
 
-    <!-- Header and Navigation -->
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- Header and Navigation (repeated on every page) -->
     <header class="site-header">
         <nav class="navbar" aria-label="Main navigation">
 
-            <!-- Website Logo -->
             <a href="index.html" class="logo">
+                <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 22.5C9.5 15 14.5 9.5 22.5 9.5 22.5 17 17 22.5 9.5 22.5z" fill="currentColor"/><path d="M9.5 22.5l7.5-7.5" stroke="#faf7f0" stroke-width="1.5" stroke-linecap="round"/></svg>
                 Wildlife Guardian
             </a>
 
-            <!-- Mobile Menu Button -->
             <button
                 class="menu-toggle"
                 type="button"
                 aria-label="Toggle navigation"
                 aria-expanded="false"
                 aria-controls="primary-navigation">
-                ☰
+                <span class="menu-toggle-bars" aria-hidden="true"></span>
             </button>
 
-            <!-- Navigation Links -->
             <ul class="nav-links" id="primary-navigation">
-                <li>
-                    <a href="index.html" aria-current="page">
-                        Home
-                    </a>
-                </li>
-                <li>
-                    <a href="animals.html">
-                        Explore Animals
-                    </a>
-                </li>
-                <li>
-                    <a href="index.html#about">
-                        About Us
-                    </a>
-                </li>
-                <li>
-                    <a href="#chatbot-panel" data-open-chatbot>
-                        Ask AI
-                    </a>
-                </li>
+                <li><a href="index.html" aria-current="page">Home</a></li>
+                <li><a href="animals.html">Explore Animals</a></li>
+                <li><a href="index.html#local-help">Help Near You</a></li>
+                <li><a href="index.html#about">About Us</a></li>
+                <li><a href="#chatbot-panel" data-open-chatbot>Ask AI</a></li>
             </ul>
 
         </nav>
     </header>
 
-    <main>
+    <main id="main">
 
-        <!-- Hero -->
+        <!-- Hero: headline and actions beside one licensed species photo -->
         <section class="hero hero-home" id="home">
-            <div class="hero-content">
-                <h1>Protect Endangered Wildlife</h1>
-                <p>
-                    Explore threatened species, discover their habitats and challenges, and find meaningful ways to support wildlife conservation.
-                </p>
-                <a class="button" href="animals.html">
-                    Explore Animals →
-                </a>
-                <a class="button" href="#chatbot-panel" data-open-chatbot>
-                    Ask AI →
-                </a>
-                <p class="home-ask-hint">
-                    Try asking:
-                    <button type="button" class="chatbot-chip" data-open-chatbot data-question="Why is the Amur leopard endangered?">Why is the Amur leopard endangered?</button>
-                    <button type="button" class="chatbot-chip" data-open-chatbot data-question="What threatens the blue whale?">What threatens the blue whale?</button>
-                    <button type="button" class="chatbot-chip" data-open-chatbot data-question="Where can I volunteer with animals in Pittsburgh?">Where can I volunteer with animals in Pittsburgh?</button>
-                </p>
-            </div>
-        </section>
-
-        <!-- Featured profiles use the same shared data as the directory. -->
-        <section class="animals home-featured" id="animals">
-            <div class="home-section-heading">
-                <div>
-                    <p class="home-eyebrow">DISCOVER THE WILD</p>
-                    <h2>Meet the Animals</h2>
-                    <p>Start with six remarkable species, then explore every conservation profile in the directory.</p>
-                </div>
-                <a class="home-text-link" href="animals.html">View all animals →</a>
-            </div>
-            <div class="animal-grid home-featured-grid" data-home-animals>
-                <noscript>
-                    <p>Please enable JavaScript to view the featured animals, or <a href="animals.html">browse the animal directory</a>.</p>
-                </noscript>
-            </div>
-        </section>
-
-        <section class="home-action">
-            <div>
-                <p class="home-eyebrow">MAKE A DIFFERENCE</p>
-                <h2>Small actions can support wildlife protection</h2>
-                <p>Explore the threats animals face, learn about conservation solutions, and discover opportunities to get involved from Pittsburgh.</p>
-            </div>
-            <a class="button" href="animals.html">Explore conservation profiles →</a>
-        </section>
-
-        <!-- Help Animals Near You -->
-        <section class="local-help" id="local-help">
-            <h2>Help Animals Near You</h2>
-
-            <p>
-                Discover wildlife rescue centers, animal shelters,
-                and conservation organizations in Pittsburgh.
-            </p>
-
-            <div class="local-help-controls">
-                <div class="organization-filter">
-                    <label for="organization-search">Search Organizations</label>
-                    <input
-                        type="text"
-                        id="organization-search"
-                        placeholder="Search by name or service..."
-                    >
+            <div class="wrap hero-inner">
+                <div class="hero-content">
+                    <p class="eyebrow" data-enter>Discover. Learn. Protect.</p>
+                    <h1 data-enter>Get to know the animals we could <em>still&nbsp;save</em>.</h1>
+                    <p class="hero-lede" data-enter="2">
+                        Explore threatened species, discover their habitats and challenges, and find meaningful ways to support wildlife conservation.
+                    </p>
+                    <div class="hero-actions" data-enter="2">
+                        <a class="button" href="animals.html">
+                            Explore the animals <span class="button-arrow" aria-hidden="true">→</span>
+                        </a>
+                        <a class="button button--secondary" href="#local-help">
+                            Find help near you
+                        </a>
+                    </div>
+                    <div class="home-ask-hint" data-enter="3">
+                        <span class="home-ask-hint-label" id="ask-hint-label">Or ask our AI guide</span>
+                        <div class="home-ask-chips" role="group" aria-labelledby="ask-hint-label">
+                            <button type="button" class="chip" data-open-chatbot data-question="Why is the Amur leopard endangered?">Why is the Amur leopard endangered?</button>
+                            <button type="button" class="chip" data-open-chatbot data-question="What threatens the blue whale?">What threatens the blue whale?</button>
+                            <button type="button" class="chip" data-open-chatbot data-question="Where can I volunteer with animals in Pittsburgh?">Where can I volunteer in Pittsburgh?</button>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="organization-filter">
-                    <label for="organization-category">Category</label>
-                    <select id="organization-category">
-                        <option value="all">All Categories</option>
-                        <option value="wildlife_rehabilitation">Wildlife Rehabilitation</option>
-                        <option value="animal_shelter">Animal Shelters</option>
-                        <option value="municipal_animal_services">Animal Services</option>
-                        <option value="conservation_education">Conservation Education</option>
-                        <option value="habitat_conservation">Habitat Conservation</option>
-                    </select>
-                </div>
-
-                <div class="organization-filter">
-                    <label for="organization-zip">Your ZIP Code</label>
-                    <input
-                        type="text"
-                        id="organization-zip"
-                        placeholder="e.g. 15213"
-                        maxlength="5"
-                        inputmode="numeric"
-                    >
-                </div>
-
-                <div class="organization-filter">
-                    <label for="organization-distance">Distance</label>
-                    <select id="organization-distance">
-                        <option value="all">Any Distance</option>
-                        <option value="5">Within 5 miles</option>
-                        <option value="10">Within 10 miles</option>
-                        <option value="25">Within 25 miles</option>
-                        <option value="50">Within 50 miles</option>
-                    </select>
-                </div>
-
-                <button type="button" id="reset-organization-filters">
-                    Reset Filters
-                </button>
-            </div>
-
-            <div class="organization-grid" id="organization-grid">
-                <!-- Organization cards will appear here -->
+                <!-- Photo, alt text, tag and credit are filled from animal-data.js by home-animals.js -->
+                <figure class="hero-media" data-hero-animal="hawksbill-sea-turtle" data-enter="3">
+                    <img src="images/hawksbill-sea-turtle.jpg" alt="A hawksbill sea turtle swimming over a coral reef" width="1280" height="853" fetchpriority="high">
+                    <a class="hero-media-tag" href="animal.html?id=hawksbill-sea-turtle" hidden>
+                        <strong data-hero-name>Hawksbill Sea Turtle</strong>
+                        <span class="status" data-hero-status></span>
+                    </a>
+                    <figcaption class="hero-credit" data-hero-credit></figcaption>
+                </figure>
             </div>
         </section>
 
         <!-- Mission: target of the "About Us" nav link -->
-        <section class="mission" id="about">
-            <h2>Our Mission</h2>
-            <p>
-                Raise awareness, share reliable information,
-                and inspire action for wildlife conservation.
-            </p>
+        <section class="mission" id="about" aria-labelledby="mission-heading">
+            <div class="wrap">
+                <p class="eyebrow">Our mission</p>
+                <h2 class="mission-statement" id="mission-heading">
+                    Raise awareness, share reliable information, and <em>inspire action</em> for wildlife conservation.
+                </h2>
+                <ul class="mission-pillars">
+                    <li>
+                        <h3>Discover</h3>
+                        <p>Browse species profiles by conservation status and habitat, from big cats to sea turtles.</p>
+                    </li>
+                    <li>
+                        <h3>Learn</h3>
+                        <p>Read why each animal is threatened. Every fact links to its source, such as the IUCN Red List.</p>
+                    </li>
+                    <li>
+                        <h3>Protect</h3>
+                        <p>Find practical actions and Pittsburgh organizations where you can volunteer, foster, or donate.</p>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Featured profiles use the same shared data as the directory. -->
+        <section class="animals home-featured" id="animals" aria-labelledby="featured-heading">
+            <div class="wrap">
+                <div class="home-section-heading">
+                    <div>
+                        <p class="home-eyebrow">Discover the wild</p>
+                        <h2 id="featured-heading">Meet the animals</h2>
+                        <p>Start with six remarkable species, then explore every conservation profile in the directory.</p>
+                    </div>
+                    <a class="home-text-link" href="animals.html">View all animals <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="animal-grid home-featured-grid" data-home-animals>
+                    <noscript>
+                        <p>Please enable JavaScript to view the featured animals, or <a href="animals.html">browse the animal directory</a>.</p>
+                    </noscript>
+                </div>
+            </div>
+        </section>
+
+        <!-- Help Animals Near You -->
+        <section class="local-help" id="local-help" aria-labelledby="local-help-heading">
+            <div class="wrap">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">In Pittsburgh</p>
+                        <h2 id="local-help-heading">Help animals near you</h2>
+                        <p>Discover wildlife rescue centers, animal shelters, and conservation organizations in Pittsburgh.</p>
+                    </div>
+                </div>
+
+                <div class="local-help-layout">
+                    <div class="local-help-controls">
+                        <div class="organization-filter">
+                            <label for="organization-search">Search organizations</label>
+                            <input
+                                type="search"
+                                class="input-search"
+                                id="organization-search"
+                                placeholder="Name or service"
+                                autocomplete="off"
+                            >
+                        </div>
+
+                        <div class="organization-filter organization-filter--category">
+                            <label for="organization-category" id="organization-category-label">Category</label>
+                            <select id="organization-category">
+                                <option value="all">All Categories</option>
+                                <option value="wildlife_rehabilitation">Wildlife Rehabilitation</option>
+                                <option value="animal_shelter">Animal Shelters</option>
+                                <option value="municipal_animal_services">Animal Services</option>
+                                <option value="conservation_education">Conservation Education</option>
+                                <option value="habitat_conservation">Habitat Conservation</option>
+                            </select>
+                        </div>
+
+                        <fieldset>
+                            <legend>Near a ZIP code</legend>
+                            <div class="organization-filter">
+                                <label for="organization-zip">Your ZIP code</label>
+                                <input
+                                    type="text"
+                                    id="organization-zip"
+                                    placeholder="e.g. 15213"
+                                    maxlength="5"
+                                    inputmode="numeric"
+                                    autocomplete="postal-code"
+                                    aria-describedby="organization-zip-hint"
+                                >
+                            </div>
+                            <div class="organization-filter">
+                                <label for="organization-distance">Distance</label>
+                                <select id="organization-distance">
+                                    <option value="all">Any Distance</option>
+                                    <option value="5">Within 5 miles</option>
+                                    <option value="10">Within 10 miles</option>
+                                    <option value="25">Within 25 miles</option>
+                                    <option value="50">Within 50 miles</option>
+                                </select>
+                            </div>
+                            <p class="field-hint" id="organization-zip-hint">Pick a distance to sort results nearest first.</p>
+                        </fieldset>
+
+                        <button type="button" id="reset-organization-filters">
+                            Reset filters
+                        </button>
+                    </div>
+
+                    <div class="local-help-results">
+                        <div class="results-bar">
+                            <p class="results-count" id="organization-results-count" aria-live="polite"></p>
+                        </div>
+                        <div class="organization-grid" id="organization-grid">
+                            <!-- Organization cards will appear here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Closing call to action -->
+        <section class="home-action" aria-labelledby="home-action-heading">
+            <div class="wrap">
+                <div class="home-action-panel">
+                    <div>
+                        <p class="eyebrow">Make a difference</p>
+                        <h2 id="home-action-heading">Small actions can support wildlife protection</h2>
+                        <p>Explore the threats animals face, learn about conservation solutions, and discover opportunities to get involved from Pittsburgh.</p>
+                    </div>
+                    <div class="home-action-buttons">
+                        <a class="button" href="animals.html">Explore conservation profiles <span class="button-arrow" aria-hidden="true">→</span></a>
+                    </div>
+                </div>
+            </div>
         </section>
 
     </main>
 
-    <!-- Footer -->
+    <!-- Footer (repeated on every page) -->
     <footer class="site-footer">
-        <p>Wildlife Guardian | Team 5</p>
+        <div class="wrap">
+            <div class="footer-inner">
+                <div>
+                    <a href="index.html" class="logo">
+                        <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 22.5C9.5 15 14.5 9.5 22.5 9.5 22.5 17 17 22.5 9.5 22.5z" fill="currentColor"/><path d="M9.5 22.5l7.5-7.5" stroke="#15291d" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        Wildlife Guardian
+                    </a>
+                    <p class="footer-tagline">Discover. Learn. Protect.</p>
+                </div>
+                <nav aria-label="Footer">
+                    <p class="footer-heading">Explore</p>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="animals.html">Animal directory</a></li>
+                        <li><a href="index.html#local-help">Help near you</a></li>
+                        <li><a href="index.html#about">Our mission</a></li>
+                    </ul>
+                </nav>
+                <div>
+                    <p class="footer-heading">Sources and photos</p>
+                    <p>Conservation statuses come from the IUCN Red List. Each species profile lists its sources, and each photo shows its credit and licence.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>Wildlife Guardian | Team 5</p>
+            </div>
+        </div>
     </footer>
 
 </body>

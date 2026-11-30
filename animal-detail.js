@@ -134,6 +134,9 @@ function createAnimalMedia(animal) {
 
         img.className = "profile-photo";
         img.src = image.src;
+        if (image.cardPosition) {
+            img.style.objectPosition = image.cardPosition; // keep the subject in the 4:3 crop
+        }
         img.alt = image.alt || animal.commonName;
 
         // Swap in the placeholder if the file is missing or fails to load.
@@ -211,6 +214,54 @@ function createStatusBadge(status, citationTools) {
     wrapper.appendChild(detail);
 
     return wrapper;
+}
+
+// "Conservation Trend": population trend badge plus a text timeline of
+// past Red List categories (no colour-only meaning).
+function createTrendSection(animal, trend, citationTools) {
+    const section = createSection(animal.id, "trend", "Conservation Trend");
+    const sources = trend.sourceId ? [trend.sourceId] : [];
+
+    if (trend.population) {
+        const summary = createTextElement("p", "trend-summary");
+        summary.appendChild(document.createTextNode("Population trend: "));
+        summary.appendChild(createTextElement(
+            "span",
+            "trend-badge trend-" + trend.population.toLowerCase(),
+            trend.population
+        ));
+        summary.appendChild(document.createTextNode(
+            trend.assessed ? " (IUCN assessment, " + trend.assessed + ")" : " (IUCN assessment)"
+        ));
+        summary.appendChild(createCitations(sources, citationTools.numbers, citationTools.lookup));
+        section.appendChild(summary);
+    }
+
+    if (Array.isArray(trend.history) && trend.history.length) {
+        section.appendChild(createTextElement("h3", "trend-history-title", "Red List history"));
+        const list = createTextElement("ol", "trend-history");
+
+        trend.history.forEach(function (entry) {
+            const item = document.createElement("li");
+            item.appendChild(createTextElement("span", "trend-year", String(entry.year)));
+            item.appendChild(document.createTextNode(
+                " " + entry.label + (entry.code && entry.code !== entry.label ? " (" + entry.code + ")" : "")
+            ));
+            list.appendChild(item);
+        });
+
+        section.appendChild(list);
+    }
+
+    if (trend.retrieved) {
+        section.appendChild(createTextElement(
+            "p",
+            "population-date",
+            "Retrieved from the IUCN Red List on " + trend.retrieved + ". Trends change; check the source for newer assessments."
+        ));
+    }
+
+    return section;
 }
 
 function createSourceList(animal) {
@@ -296,7 +347,7 @@ function renderAnimalProfile(animal, container) {
     );
 
     // Opens the chatbot with this species as context (handled in chatbot.js).
-    const askAi = createTextElement("a", "button profile-ask-ai", "Ask AI about the " + animal.commonName);
+    const askAi = createTextElement("a", "button button--secondary profile-ask-ai", "Ask AI about the " + animal.commonName);
     askAi.href = "#chatbot-panel";
     askAi.setAttribute("data-open-chatbot", "");
     intro.appendChild(askAi);
@@ -396,7 +447,15 @@ function renderAnimalProfile(animal, container) {
         article.appendChild(population);
     }
 
+    // IUCN population trend and Red List history (conservation-trends.js)
+    const trend = typeof CONSERVATION_TRENDS !== "undefined" ? CONSERVATION_TRENDS[animal.id] : null;
+    if (trend) {
+        article.appendChild(createTrendSection(animal, trend, citationTools));
+    }
+
     article.appendChild(createSourceList(animal));
+
+    article.appendChild(createProfileBody(article, header));
 
     // Navigation between profiles and back to the directory.
     const index = ANIMALS.findIndex(function (item) { return item.id === animal.id; });
@@ -417,6 +476,62 @@ function renderAnimalProfile(animal, container) {
     article.appendChild(pagination);
 
     container.replaceChildren(article);
+}
+
+// Moves the sections after the header into a two-column body with an
+// "On this page" list built from the rendered section headings.
+function createProfileBody(article, header) {
+    const body = createTextElement("div", "profile-body");
+    const content = createTextElement("div", "profile-content");
+    const toc = createTextElement("nav", "profile-toc");
+    const tocTitle = createTextElement("p", "profile-toc-title", "On this page");
+    const tocList = createTextElement("ul");
+    const links = [];
+
+    toc.setAttribute("aria-label", "On this page");
+    tocTitle.setAttribute("aria-hidden", "true");
+
+    while (header.nextSibling) {
+        content.appendChild(header.nextSibling);
+    }
+
+    content.querySelectorAll(".profile-section > h2[id]").forEach(function (heading) {
+        const item = document.createElement("li");
+        const link = createTextElement("a", null, heading.textContent);
+        link.href = "#" + heading.id;
+        item.appendChild(link);
+        tocList.appendChild(item);
+        links.push({ link: link, section: heading.parentElement });
+    });
+
+    toc.appendChild(tocTitle);
+    toc.appendChild(tocList);
+    body.appendChild(toc);
+    body.appendChild(content);
+
+    // Mark the section being read; purely a visual aid, links work without it.
+    if ("IntersectionObserver" in window && links.length) {
+        const observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+                links.forEach(function (item) {
+                    if (item.section === entry.target) {
+                        item.link.setAttribute("aria-current", "true");
+                    } else {
+                        item.link.removeAttribute("aria-current");
+                    }
+                });
+            });
+        }, { rootMargin: "-20% 0px -70% 0px" });
+
+        links.forEach(function (item) {
+            observer.observe(item.section);
+        });
+    }
+
+    return body;
 }
 
 function renderProfileNotFound(animalId, container) {

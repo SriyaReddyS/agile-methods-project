@@ -472,13 +472,12 @@ const ANIMALS = [
             ]
         },
         "image": {
-            "src": "images/vaquita.png",
-            "alt": "Artist’s illustration of a vaquita porpoise swimming; not a wildlife photograph",
-            "mediaType": "illustration",
-            "credit": "좀비 브렌다",
-            "license": "CC BY-SA 4.0",
-            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vaquita_swimming_through_the_void._(Phocoena_Sinus).png"
+            "src": "images/vaquita.jpg",
+            "alt": "Side view of a vaquita surfacing, its rounded head, back and dorsal fin above the water",
+            "credit": "Paula Olson, NOAA",
+            "license": "Public domain",
+            "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-USGov-NOAA",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vaquita7_Olson_NOAA.jpg"
         },
         "description": {
             "text": "A rare porpoise restricted to Mexico's Gulf of California.",
@@ -1134,11 +1133,11 @@ const ANIMALS = [
         },
         "image": {
             "src": "images/sunda-pangolin.jpg",
-            "alt": "Sunda pangolin (Manis javanica)",
-            "credit": "Ari hidayat99",
+            "alt": "Sunda pangolin climbing along a branch, its scaly body and long tail fully visible",
+            "credit": "Frendi Apen Irawan",
             "license": "CC BY-SA 4.0",
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunda_Pangolin_Trenggiling_jawa.jpg"
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Trenggiling_Sunda_Sunda_Pangolin_Manis_javanica.jpg"
         },
         "description": {
             "text": "A nocturnal, scale-covered mammal that feeds on ants and termites.",
@@ -1795,11 +1794,11 @@ const ANIMALS = [
         },
         "image": {
             "src": "images/blue-whale.jpg",
-            "alt": "Blue whale photographed in the ocean",
-            "credit": "Gregory \"Slobirdr\" Smith",
-            "license": "CC BY-SA 2.0",
-            "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
-            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blue_Whale_(Balaenoptera_musculus)_(16108163937).jpg"
+            "alt": "Aerial view of two blue whales swimming at the ocean surface off California",
+            "credit": "NOAA Channel Islands National Marine Sanctuary",
+            "license": "Public domain",
+            "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-USGov-NOAA",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:CINMS_-_BlueWhales_(30550423643).jpg"
         },
         "description": {
             "text": "The largest known animal, a baleen whale that feeds mainly on krill.",
@@ -1927,11 +1926,11 @@ const ANIMALS = [
         },
         "image": {
             "src": "images/whale-shark.jpg",
-            "alt": "Whale shark (Rhincodon typus)",
-            "credit": "Akasmita",
-            "license": "CC BY-SA 4.0",
-            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Whale_Shark_(Rhincodon_typus).jpg"
+            "alt": "A whale shark swimming toward the camera in open blue water, its white-spotted body and wide mouth visible",
+            "credit": "Derek Keats",
+            "license": "CC BY 2.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Whale_shark,_Rhincodon_typus,_at_Daedalus_in_the_Egyptian_Red_Sea._(35827412321).jpg"
         },
         "description": {
             "text": "The world's largest fish, a gentle filter-feeding shark.",
@@ -2452,11 +2451,11 @@ const ANIMALS = [
         },
         "image": {
             "src": "images/polar-bear.jpg",
-            "alt": "Polar bear photographed at North Carolina Zoo",
-            "credit": "MelissaC2022",
+            "alt": "A female polar bear and her cub resting on snow and sea ice in Svalbard",
+            "credit": "AWeith",
             "license": "CC BY-SA 4.0",
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Polar_Bears.jpg"
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Female_polar_bear_(Ursus_maritimus)_with_cub,_Svalbard.jpg"
         },
         "description": {
             "text": "A large Arctic marine mammal that relies on sea ice to hunt seals.",
@@ -3547,12 +3546,12 @@ const ANIMALS = [
     },
     "image": {
         "src": "images/indus-river-dolphin.jpg",
-        "cardSrc": "images/indus-river-dolphin-card.jpg",
-        "alt": "Back of an Indus river dolphin breaking the surface of the Beas River",
-        "credit": "Navdeepsood · Indus River Dolphin (Platanista gangetica minor) (web adaptation)",
-        "license": "CC BY 4.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Indus_River_Dolphin_(Platanista_gangetica_minor).jpg"
+        "alt": "Two Indus river dolphins in a river, one leaping clear of the water beside a rocky bank",
+        "cardPosition": "100% 50%",
+        "credit": "Christina H. Lockyer and Gill T. Braulik (NAMMCO Scientific Publications)",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:B-Platanista-gangetica-in-natural-habitat.png"
     },
     "description": {
         "text": "A freshwater dolphin with very poor vision that uses echolocation to find fish and other prey.",
@@ -3933,11 +3932,11 @@ const ANIMALS = [
     },
     "image": {
         "src": "images/southern-rockhopper-penguin.jpg",
-        "alt": "Southern rockhopper penguin with a yellow crest standing on rocky ground",
-        "credit": "Liam Quinn from Canada · Rockhopper Penguin on Saunders Island (5586446214) (web adaptation)",
-        "license": "CC BY-SA 2.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rockhopper_Penguin_on_Saunders_Island_(5586446214).jpg"
+        "alt": "Southern rockhopper penguin with red eyes and a yellow crest standing on a rock in its colony",
+        "credit": "kuhnmi",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Southern_Rockhopper_Penguin,_Pebble_Island,_Falklands_(51137202027).jpg"
     },
     "description": {
         "text": "A small crested penguin that moves over rocky shores with short hops.",
