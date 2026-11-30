@@ -115,6 +115,24 @@ npm test
 Runs the Node built-in test runner on `tests/`. Tests use mocked LLM responses and make no
 network calls.
 
+### Monitoring
+
+The Node server writes one JSON line per request to stdout:
+
+```json
+{"ts":"2026-11-30T16:00:00.000Z","method":"POST","path":"/api/chat","status":200,"ms":812,"kind":"chat"}
+```
+
+Lines never include IP addresses, headers, questions, answers, or API keys. Provider
+failures also log their error class and status (no message text).
+
+| Endpoint | Shows |
+|---|---|
+| `GET /api/health` | `status: "ok"`, version, uptime, chatbot mode/provider/model, species and organization counts. Use it for uptime checks. |
+| `GET /api/metrics` | Since start-up: requests by kind and status class, chat replies by mode, chat errors by code (`rate_limited`, `provider_timeout`, …), and p50/p95 chat latency over the last 200 replies. |
+
+Counters are in memory and reset when the server restarts.
+
 ### Deployment
 
 Static hosting alone (for example GitHub Pages) cannot run `/api/chat`. To deploy the

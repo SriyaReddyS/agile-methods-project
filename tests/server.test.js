@@ -10,6 +10,7 @@ const OpenAI = openaiSdk.default || openaiSdk;
 const { createServer, chooseProvider } = require("../server/server");
 const { loadAnimals } = require("../server/animals");
 const chat = require("../server/chat");
+const { createMetrics, percentile } = require("../server/metrics");
 
 const animals = loadAnimals();
 
@@ -136,7 +137,7 @@ test("static server serves site files but not secrets or server code", async fun
         await res.arrayBuffer();
     }
 
-    for (const blocked of ["/.env", "/.env.example", "/server/chat.js", "/package.json", "/node_modules/@anthropic-ai/sdk/index.js", "/tests/chat.test.js", "/%2e%2e/etc/passwd", "/.git/config"]) {
+    for (const blocked of ["/.env", "/.env.example", "/server/chat.js", "/package.json", "/node_modules/@anthropic-ai/sdk/index.js", "/tests/chat.test.js", "/scripts/validate-profiles.cjs", "/%2e%2e/etc/passwd", "/.git/config"]) {
         const res = await fetch(base + blocked);
         assert.equal(res.status, 404, blocked);
         await res.arrayBuffer();
@@ -171,4 +172,80 @@ test("provider is chosen from real keys, ignoring placeholders", function () {
     assert.equal(chooseProvider({ ANTHROPIC_API_KEY: "sk-ant-test" }).provider, "anthropic");
     assert.equal(chooseProvider({ ANTHROPIC_API_KEY: "your-anthropic-api-key-here" }).key, null);
     assert.equal(chooseProvider({ CHATBOT_PROVIDER: "anthropic", OPENAI_API_KEY: "sk-test" }).key, null);
+});
+
+test("health endpoint reports status, chatbot mode, and loaded data without secrets", async function (t) {
+    const { server, base } = await startServer({ responder: chat.createMockResponder(), mode: "mock", organizations: [{}, {}] });
+    t.after(function () { server.close(); });
+
+    const res = await fetch(base + "/api/health");
+    const data = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("cache-control"), "no-store");
+    assert.equal(data.status, "ok");
+    assert.equal(data.chatbot.mode, "mock");
+    assert.equal(data.data.species, animals.length);
+    assert.equal(data.data.organizations, 2);
+    assert.equal(typeof data.version, "string");
+    assert.doesNotMatch(JSON.stringify(data), /key|secret|token/i);
+
+    const post = await fetch(base + "/api/health", { method: "POST" });
+    assert.equal(post.status, 405);
+    await post.arrayBuffer();
+});
+
+test("metrics count requests, chat replies, chat errors, and latency", async function (t) {
+    const metrics = createMetrics();
+    const lines = [];
+    const { server, base } = await startServer({
+        responder: chat.createMockResponder(),
+        metrics: metrics,
+        log: function (line) { lines.push(JSON.parse(line)); },
+        rateLimit: { windowMs: 60000, maxRequests: 1 }
+    });
+    t.after(function () { server.close(); });
+
+    const body = { messages: [{ role: "user", content: "Where do Amur leopards live?" }] };
+    assert.equal((await postChat(base, body)).status, 200);
+    assert.equal((await postChat(base, body)).status, 429);
+    await (await fetch(base + "/index.html")).arrayBuffer();
+
+    const res = await fetch(base + "/api/metrics");
+    const data = await res.json();
+    assert.equal(data.chat.replies, 1);
+    assert.equal(data.chat.byMode.mock, 1);
+    assert.equal(data.chat.errorsByCode.rate_limited, 1);
+    assert.equal(data.chat.latencyMs.samples, 1);
+    assert.equal(data.requests.byKind.chat, 2);
+    assert.equal(data.requests.byKind.static, 1);
+    assert.equal(data.requests.byStatusClass["4xx"], 1);
+
+    // Log lines: method, path, status, timing only.
+    await new Promise(function (resolve) { setImmediate(resolve); });
+    assert.ok(lines.length >= 3);
+    for (const line of lines) {
+        assert.deepEqual(Object.keys(line).sort(), ["kind", "method", "ms", "path", "status", "ts"]);
+    }
+    assert.ok(!JSON.stringify(lines).includes("Amur"), "questions are never logged");
+});
+
+test("provider failures are counted by error code", async function (t) {
+    const metrics = createMetrics();
+    const failingClient = { beta: { messages: { create: async function () {
+        throw new Anthropic.APIConnectionTimeoutError({ message: "timeout" });
+    } } } };
+    const { server, base } = await startServer({ responder: chat.createLiveResponder(failingClient), metrics: metrics });
+    t.after(function () { server.close(); });
+
+    const res = await postChat(base, { messages: [{ role: "user", content: "Where do Amur leopards live?" }] });
+    assert.equal(res.status, 504);
+    await res.arrayBuffer();
+    assert.equal(metrics.snapshot().chat.errorsByCode.provider_timeout, 1);
+});
+
+test("percentile helper", function () {
+    assert.equal(percentile([], 50), null);
+    assert.equal(percentile([10], 95), 10);
+    assert.equal(percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 50), 5);
+    assert.equal(percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 95), 10);
 });
