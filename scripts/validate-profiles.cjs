@@ -16,6 +16,16 @@ assert.equal(animals.length, 50, "Expected exactly 50 profiles");
 assert.equal(new Set(animals.map(a => a.scientificName.trim().toLowerCase())).size, 50, "Duplicate scientific names");
 assert.equal(new Set(animals.map(a => a.id)).size, animals.length, "Duplicate profile IDs");
 const ids = new Set(animals.map(a => a.id));
+// Every habitat option must match at least one species, and every species must match an option.
+const habitatOptions = [...read("animals.html").match(/<select id="habitat-filter">([\s\S]*?)<\/select>/)[1]
+  .matchAll(/<option value="([^"]+)"/g)].map(m => m[1]).filter(v => v !== "all");
+for (const option of habitatOptions) {
+  assert.ok(animals.some(a => a.habitat.filters?.includes(option)), "No species for habitat option " + option);
+}
+for (const a of animals) {
+  assert.ok(Array.isArray(a.habitat.filters) && a.habitat.filters.length, a.id + " missing habitat.filters");
+  for (const tag of a.habitat.filters) assert.ok(habitatOptions.includes(tag), a.id + " unknown habitat filter " + tag);
+}
 for (const a of animals) {
   assert.match(a.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   for (const field of ["commonName", "scientificName", "description", "habitat", "range", "ecologicalImportance"]) {

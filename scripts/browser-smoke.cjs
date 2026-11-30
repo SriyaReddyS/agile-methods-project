@@ -95,7 +95,11 @@ async function checkViewport(browser, viewport) {
         }
         await reset.click();
 
-        for (const tag of ["temperate", "marine", "tropical"]) {
+        const habitatTags = await habitat.locator("option").evaluateAll(nodes =>
+            nodes.map(node => node.value).filter(value => value !== "all"));
+        assert.ok(animals.every(a => a.habitat.filters.some(tag => habitatTags.includes(tag))),
+            "every animal is reachable by a habitat option");
+        for (const tag of habitatTags) {
             await habitat.selectOption(tag);
             assert.deepEqual(await cards.locator("h3").allTextContents(),
                 animals.filter(a => a.habitat.filters?.includes(tag)).map(a => a.commonName));

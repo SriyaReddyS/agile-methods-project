@@ -13,6 +13,10 @@
    Field notes:
    - status: global IUCN Red List category for the named taxon.
    - habitat.filters: applicable directory habitat options.
+     Allowed: temperate, tropical, grassland, mountain,
+     freshwater, marine (must match animals.html
+     #habitat-filter). Every species needs at least one,
+     taken from its sourced habitat.text.
    - population: optional. Always dated;
      estimates go stale, so re-check them.
    - image.src: null until a team-owned or
@@ -627,7 +631,8 @@ const ANIMALS = [
                 "iucn-javan-rhino"
             ],
             "filters": [
-                "tropical"
+                "tropical",
+                "freshwater"
             ]
         },
         "range": {
@@ -759,7 +764,8 @@ const ANIMALS = [
                 "iucn-sumatran-rhino"
             ],
             "filters": [
-                "tropical"
+                "tropical",
+                "mountain"
             ]
         },
         "range": {
@@ -891,7 +897,8 @@ const ANIMALS = [
                 "iucn-saola"
             ],
             "filters": [
-                "tropical"
+                "tropical",
+                "mountain"
             ]
         },
         "range": {
@@ -1286,7 +1293,8 @@ const ANIMALS = [
                 "iucn-cross-river-gorilla"
             ],
             "filters": [
-                "tropical"
+                "tropical",
+                "mountain"
             ]
         },
         "range": {
@@ -1418,7 +1426,8 @@ const ANIMALS = [
                 "iucn-red-panda"
             ],
             "filters": [
-                "temperate"
+                "temperate",
+                "mountain"
             ]
         },
         "range": {
@@ -1551,7 +1560,8 @@ const ANIMALS = [
             ],
             "filters": [
                 "temperate",
-                "tropical"
+                "tropical",
+                "grassland"
             ]
         },
         "range": {
@@ -1683,7 +1693,8 @@ const ANIMALS = [
                 "iucn-asian-elephant"
             ],
             "filters": [
-                "tropical"
+                "tropical",
+                "grassland"
             ]
         },
         "range": {
@@ -2209,6 +2220,9 @@ const ANIMALS = [
             "sources": [
                 "primary-snow-leopard",
                 "iucn-snow-leopard"
+            ],
+            "filters": [
+                "mountain"
             ]
         },
         "range": {
@@ -2340,7 +2354,8 @@ const ANIMALS = [
                 "iucn-giant-panda"
             ],
             "filters": [
-                "temperate"
+                "temperate",
+                "mountain"
             ]
         },
         "range": {
@@ -2599,6 +2614,9 @@ const ANIMALS = [
         "text": "Savannas, open woodlands and grasslands, including some arid landscapes with seasonal water.",
         "sources": [
             "iucn-african-savanna-elephant"
+        ],
+        "filters": [
+            "grassland"
         ]
     },
     "range": {
@@ -2690,6 +2708,9 @@ const ANIMALS = [
         "text": "Grassland, scrub, savanna and woodland, with large areas needed for roaming and hunting.",
         "sources": [
             "iucn-african-wild-dog"
+        ],
+        "filters": [
+            "grassland"
         ]
     },
     "range": {
@@ -2877,7 +2898,8 @@ const ANIMALS = [
             "iucn-chimpanzee"
         ],
         "filters": [
-            "tropical"
+            "tropical",
+            "grassland"
         ]
     },
     "range": {
@@ -2971,7 +2993,8 @@ const ANIMALS = [
             "iucn-eastern-lowland-gorilla"
         ],
         "filters": [
-            "tropical"
+            "tropical",
+            "mountain"
         ]
     },
     "range": {
@@ -3169,6 +3192,9 @@ const ANIMALS = [
         "text": "Freshwater rivers, creeks, lakes and seasonally flooded wetlands with banks suitable for dens.",
         "sources": [
             "iucn-giant-otter"
+        ],
+        "filters": [
+            "freshwater"
         ]
     },
     "range": {
@@ -3472,6 +3498,9 @@ const ANIMALS = [
         "text": "Forests, scrub, grasslands and some cultivated areas where it can find shelter and prey.",
         "sources": [
             "iucn-indian-pangolin"
+        ],
+        "filters": [
+            "grassland"
         ]
     },
     "range": {
@@ -3564,6 +3593,9 @@ const ANIMALS = [
         "text": "Deep channels and pools in large, turbid rivers.",
         "sources": [
             "iucn-indus-river-dolphin"
+        ],
+        "filters": [
+            "freshwater"
         ]
     },
     "range": {
@@ -3657,7 +3689,8 @@ const ANIMALS = [
             "iucn-jaguar"
         ],
         "filters": [
-            "tropical"
+            "tropical",
+            "freshwater"
         ]
     },
     "range": {
@@ -3751,7 +3784,8 @@ const ANIMALS = [
             "iucn-mountain-gorilla"
         ],
         "filters": [
-            "tropical"
+            "tropical",
+            "mountain"
         ]
     },
     "range": {
@@ -4137,6 +4171,9 @@ const ANIMALS = [
         "text": "Savanna, shrubland, woodland and some arid habitats.",
         "sources": [
             "iucn-black-rhino"
+        ],
+        "filters": [
+            "grassland"
         ]
     },
     "range": {
@@ -4329,6 +4366,9 @@ const ANIMALS = [
         "text": "Savanna, grassland, open woodland and scrub, including some semi-arid landscapes.",
         "sources": [
             "iucn-african-lion"
+        ],
+        "filters": [
+            "grassland"
         ]
     },
     "range": {
@@ -4420,6 +4460,9 @@ const ANIMALS = [
         "text": "Grasslands, savannas, dry shrublands and other open habitats with prey and cover.",
         "sources": [
             "iucn-cheetah"
+        ],
+        "filters": [
+            "grassland"
         ]
     },
     "range": {
@@ -4607,7 +4650,8 @@ const ANIMALS = [
             "iucn-dhole"
         ],
         "filters": [
-            "tropical"
+            "tropical",
+            "grassland"
         ]
     },
     "range": {
@@ -4699,6 +4743,9 @@ const ANIMALS = [
         "text": "Deep freshwater river channels with open sandbanks used for basking and nesting.",
         "sources": [
             "iucn-gharial"
+        ],
+        "filters": [
+            "freshwater"
         ]
     },
     "range": {
@@ -4885,6 +4932,10 @@ const ANIMALS = [
         "text": "Alluvial floodplain grasslands, marshes, and riverine woodland.",
         "sources": [
             "iucn-greater-one-horned-rhinoceros"
+        ],
+        "filters": [
+            "grassland",
+            "freshwater"
         ]
     },
     "range": {
@@ -4976,6 +5027,9 @@ const ANIMALS = [
         "text": "Rivers, lakes and wetlands with adjacent terrestrial grazing areas.",
         "sources": [
             "iucn-hippopotamus"
+        ],
+        "filters": [
+            "freshwater"
         ]
     },
     "range": {
@@ -5165,6 +5219,9 @@ const ANIMALS = [
         "sources": [
             "iucn-monarch-butterfly",
             "fws-monarch"
+        ],
+        "filters": [
+            "grassland"
         ]
     },
     "range": {
@@ -5371,7 +5428,8 @@ const ANIMALS = [
             "iucn-pygmy-hippopotamus"
         ],
         "filters": [
-            "tropical"
+            "tropical",
+            "freshwater"
         ]
     },
     "range": {
