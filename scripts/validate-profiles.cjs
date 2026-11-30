@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const read = name => fs.readFileSync(path.join(root, name), "utf8");
-const jsFiles = ["animal-data.js", "animal-cards.js", "animal-detail.js", "home-animals.js", "script.js", "chatbot.js", "organization-data.js", "pittsburgh-zip-data.js", "organization-cards.js", "server/organizations.js"];
+const jsFiles = ["animal-data.js", "animal-cards.js", "animal-detail.js", "home-animals.js", "script.js", "chatbot.js", "organization-data.js", "pittsburgh-zip-data.js", "organization-map.js", "organization-cards.js", "server/organizations.js"];
 for (const file of jsFiles) new vm.Script(read(file), { filename: file });
 const context = vm.createContext({});
 vm.runInContext(read("animal-data.js") + "\nthis.profiles = ANIMALS; this.regionLabels = REGION_LABELS;", context);
@@ -107,6 +107,13 @@ for (const [zip, c] of zipEntries) {
 for (const zip of ["15213", "15222", "15147"]) assert.ok(context.zips[zip], "missing ZIP " + zip);
 assert.ok(!read("organization-cards.js").includes("zippopotam"), "ZIP lookup must stay local");
 assert.ok(read("index.html").includes("pittsburgh-zip-data.js"), "index.html missing pittsburgh-zip-data.js");
+// Map: pinned Leaflet version with Subresource Integrity, plus the map script.
+const indexHtml = read("index.html");
+for (const tag of indexHtml.match(/<(?:script|link)[^>]+cdnjs[^>]*>/g) || []) {
+  assert.match(tag, /leaflet\/1\.9\.4\//, "Leaflet must be pinned to 1.9.4");
+  assert.match(tag, /integrity="sha512-/, "Leaflet tag missing integrity");
+}
+assert.ok(indexHtml.includes("organization-map.js"), "index.html missing organization-map.js");
 const home = read("home-animals.js");
 const featured = [...home.matchAll(/"(amur-leopard|sumatran-orangutan|hawksbill-sea-turtle|red-panda|blue-whale|snow-leopard)"/g)].map(m => m[1]);
 assert.equal(featured.length, 6);

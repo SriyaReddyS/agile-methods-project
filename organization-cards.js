@@ -11,6 +11,9 @@ const INVOLVEMENT_LABELS = {
 function createOrganizationCard(organization, distance = null) {
     const card = document.createElement("div");
     card.className = "organization-card";
+    // Target for the map's "Show details in list" button.
+    card.id = "org-card-" + organization.id;
+    card.tabIndex = -1;
 
     const title = document.createElement("h3");
     title.textContent = organization.name;
@@ -268,6 +271,13 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         renderOrganizationCards(entries, container);
+
+        // Keep the map (organization-map.js) in step with the list.
+        if (typeof renderOrganizationMap === "function") {
+            renderOrganizationMap(entries, userLocation
+                ? { latitude: userLocation.latitude, longitude: userLocation.longitude, zip: zipCode }
+                : null);
+        }
     }
 
     updateOrganizationCards();

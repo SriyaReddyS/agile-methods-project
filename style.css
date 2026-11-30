@@ -859,3 +859,84 @@ a.animal-card:hover {
 .organization-card .organization-involvement a:hover {
     background: #e1ebe2;
 }
+
+/* Help Animals Near You map (organization-map.js) */
+.organization-map {
+    height: 360px;
+    margin-bottom: 8px;
+    border: 1px solid #b9cbbd;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #e1ebe2;
+    /* Keep Leaflet panes below the sticky header and chat widget. */
+    position: relative;
+    z-index: 0;
+}
+
+.organization-map--unavailable {
+    height: auto;
+}
+
+.organization-map-fallback {
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+    color: #4a5c50;
+}
+
+.local-help .organization-map-status {
+    margin: 0 0 20px;
+    font-size: 13px;
+    text-align: left;
+    color: #4a5c50;
+}
+
+.organization-pin {
+    border: 3px solid white;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.organization-pin--org {
+    background: #214d38;
+}
+
+.organization-pin--you {
+    background: #c2410c;
+}
+
+.organization-pin:focus-visible {
+    outline: 3px solid #f8d66d;
+    outline-offset: 2px;
+}
+
+/* Higher specificity than leaflet.css's popup paragraph margins. */
+.leaflet-popup-content .organization-popup p {
+    margin: 0 0 4px;
+}
+
+.organization-popup-name {
+    font-weight: bold;
+    color: #214d38;
+}
+
+.organization-popup-button {
+    margin-top: 6px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 6px;
+    background: #214d38;
+    color: white;
+    cursor: pointer;
+}
+
+.organization-card:focus {
+    outline: 3px solid #f8d66d;
+    outline-offset: 2px;
+}
+
+@media (max-width: 750px) {
+    .organization-map {
+        height: 280px;
+    }
+}
