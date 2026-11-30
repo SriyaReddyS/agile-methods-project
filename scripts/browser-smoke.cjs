@@ -33,8 +33,13 @@ async function capture(page, name) {
     if (screenshots) await page.screenshot({ path: path.join(screenshots, name + ".png") });
 }
 
+// Stand-in OpenStreetMap tile so tests don't depend on (or load) the real tile server.
+const BLANK_TILE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
+
 async function checkViewport(browser, viewport) {
     const page = await browser.newPage({ viewport });
+    await page.route("https://tile.openstreetmap.org/**", route =>
+        route.fulfill({ status: 200, contentType: "image/png", body: BLANK_TILE }));
     page.setDefaultTimeout(12000);
     const problems = [];
     page.on("pageerror", error => problems.push(error.message));
@@ -61,7 +66,23 @@ async function checkViewport(browser, viewport) {
                 orgs.filter(o => o.involvement[key]).map(o => o.name), key);
             await box.uncheck();
         }
+        // Map pins match the listed organizations that have coordinates.
+        const pins = page.locator("#organization-map .organization-pin--org");
+        const mappable = list => list.filter(o => typeof o.latitude === "number").length;
+        await page.locator("#organization-map .leaflet-tile-pane").waitFor({ state: "attached" });
+        assert.equal(await pins.count(), mappable(orgs));
+        assert.match(await page.locator("#organization-map-status").textContent(), /in the list only/);
+        await page.locator('input[name="organization-involvement"][value="foster"]').check();
+        assert.equal(await pins.count(), mappable(orgs.filter(o => o.involvement.foster)));
+        await page.locator('input[name="organization-involvement"][value="foster"]').uncheck();
+        assert.ok((await page.locator("#organization-map .leaflet-control-attribution").textContent()).includes("OpenStreetMap"));
+
         await zip.fill("15213");
+        assert.equal(await page.locator("#organization-map .organization-pin--you").count(), 1);
+        // Popup button jumps to and focuses the matching card.
+        await pins.first().click();
+        await page.locator(".organization-popup-button").click();
+        assert.match(await page.evaluate(() => document.activeElement.id), /^org-card-/);
         const distances = await orgCards.locator(".organization-distance").allTextContents();
         assert.ok(distances.length > 0, "ZIP with Any Distance shows distances");
         const miles = distances.map(text => parseFloat(text));
@@ -72,6 +93,7 @@ async function checkViewport(browser, viewport) {
         assert.match(await page.locator("#organization-grid .organization-empty").textContent(), /Pittsburgh-area/);
         await page.locator("#reset-organization-filters").click();
         assert.equal(await orgCards.count(), orgs.length);
+        assert.equal(await page.locator("#organization-map .organization-pin--you").count(), 0);
         assert.equal(await zip.inputValue(), "");
 
         const menu = page.getByRole("button", { name: "Toggle navigation" });
@@ -189,6 +211,15 @@ async function checkViewport(browser, viewport) {
         for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
             await checkViewport(browser, viewport);
         }
+
+        // If Leaflet can't load, the map shows a message and the list still works.
+        const offline = await browser.newPage();
+        await offline.route("https://cdnjs.cloudflare.com/**", route => route.abort());
+        await offline.goto(new URL("index.html", base).href, { waitUntil: "load" });
+        assert.match(await offline.locator("#organization-map .organization-map-fallback").textContent(), /Map unavailable/);
+        assert.ok(await offline.locator("#organization-grid .organization-card").count() > 0);
+        await offline.close();
+        console.log("PASS map fallback when Leaflet is blocked");
         if (process.env.BROWSER_EVIDENCE) fs.writeFileSync(process.env.BROWSER_EVIDENCE, JSON.stringify(evidence, null, 2) + "\n");
     } finally {
         await browser.close();
