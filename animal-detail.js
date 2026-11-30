@@ -134,6 +134,9 @@ function createAnimalMedia(animal) {
 
         img.className = "profile-photo";
         img.src = image.src;
+        if (image.cardPosition) {
+            img.style.objectPosition = image.cardPosition; // keep the subject in the 4:3 crop
+        }
         img.alt = image.alt || animal.commonName;
 
         // Swap in the placeholder if the file is missing or fails to load.
@@ -344,7 +347,7 @@ function renderAnimalProfile(animal, container) {
     );
 
     // Opens the chatbot with this species as context (handled in chatbot.js).
-    const askAi = createTextElement("a", "button profile-ask-ai", "Ask AI about the " + animal.commonName);
+    const askAi = createTextElement("a", "button button--secondary profile-ask-ai", "Ask AI about the " + animal.commonName);
     askAi.href = "#chatbot-panel";
     askAi.setAttribute("data-open-chatbot", "");
     intro.appendChild(askAi);
@@ -452,6 +455,8 @@ function renderAnimalProfile(animal, container) {
 
     article.appendChild(createSourceList(animal));
 
+    article.appendChild(createProfileBody(article, header));
+
     // Navigation between profiles and back to the directory.
     const index = ANIMALS.findIndex(function (item) { return item.id === animal.id; });
     const pagination = createTextElement("nav", "profile-pagination");
@@ -471,6 +476,62 @@ function renderAnimalProfile(animal, container) {
     article.appendChild(pagination);
 
     container.replaceChildren(article);
+}
+
+// Moves the sections after the header into a two-column body with an
+// "On this page" list built from the rendered section headings.
+function createProfileBody(article, header) {
+    const body = createTextElement("div", "profile-body");
+    const content = createTextElement("div", "profile-content");
+    const toc = createTextElement("nav", "profile-toc");
+    const tocTitle = createTextElement("p", "profile-toc-title", "On this page");
+    const tocList = createTextElement("ul");
+    const links = [];
+
+    toc.setAttribute("aria-label", "On this page");
+    tocTitle.setAttribute("aria-hidden", "true");
+
+    while (header.nextSibling) {
+        content.appendChild(header.nextSibling);
+    }
+
+    content.querySelectorAll(".profile-section > h2[id]").forEach(function (heading) {
+        const item = document.createElement("li");
+        const link = createTextElement("a", null, heading.textContent);
+        link.href = "#" + heading.id;
+        item.appendChild(link);
+        tocList.appendChild(item);
+        links.push({ link: link, section: heading.parentElement });
+    });
+
+    toc.appendChild(tocTitle);
+    toc.appendChild(tocList);
+    body.appendChild(toc);
+    body.appendChild(content);
+
+    // Mark the section being read; purely a visual aid, links work without it.
+    if ("IntersectionObserver" in window && links.length) {
+        const observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+                links.forEach(function (item) {
+                    if (item.section === entry.target) {
+                        item.link.setAttribute("aria-current", "true");
+                    } else {
+                        item.link.removeAttribute("aria-current");
+                    }
+                });
+            });
+        }, { rootMargin: "-20% 0px -70% 0px" });
+
+        links.forEach(function (item) {
+            observer.observe(item.section);
+        });
+    }
+
+    return body;
 }
 
 function renderProfileNotFound(animalId, container) {

@@ -6,6 +6,11 @@
     <link rel="icon" href="data:,">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Explore Animals | Wildlife Guardian</title>
+    <meta name="description" content="Browse endangered animal profiles by name, IUCN conservation status, and habitat.">
+    <meta name="theme-color" content="#faf7f0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="chatbot.css">
     <script src="script.js" defer></script>
@@ -16,129 +21,140 @@
 
 <body>
 
-    <!-- Shared Header -->
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- Header and Navigation (repeated on every page) -->
     <header class="site-header">
         <nav class="navbar" aria-label="Main navigation">
 
             <a href="index.html" class="logo">
+                <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 22.5C9.5 15 14.5 9.5 22.5 9.5 22.5 17 17 22.5 9.5 22.5z" fill="currentColor"/><path d="M9.5 22.5l7.5-7.5" stroke="#faf7f0" stroke-width="1.5" stroke-linecap="round"/></svg>
                 Wildlife Guardian
             </a>
 
-            <!-- Mobile Menu Button -->
             <button
                 class="menu-toggle"
                 type="button"
                 aria-label="Toggle navigation"
                 aria-expanded="false"
                 aria-controls="primary-navigation">
-                ☰
+                <span class="menu-toggle-bars" aria-hidden="true"></span>
             </button>
 
-            <!-- Navigation Links -->
             <ul class="nav-links" id="primary-navigation">
-                <li>
-                    <a href="index.html">Home</a>
-                </li>
-                <li>
-                    <a href="animals.html" aria-current="page">
-                        Explore Animals
-                    </a>
-                </li>
-                <li>
-                    <a href="index.html#about">
-                        About Us
-                    </a>
-                </li>
-                <li>
-                    <a href="#chatbot-panel" data-open-chatbot>
-                        Ask AI
-                    </a>
-                </li>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="animals.html" aria-current="page">Explore Animals</a></li>
+                <li><a href="index.html#local-help">Help Near You</a></li>
+                <li><a href="index.html#about">About Us</a></li>
+                <li><a href="#chatbot-panel" data-open-chatbot>Ask AI</a></li>
             </ul>
 
         </nav>
     </header>
 
     <!-- Animal Listing -->
-    <main>
+    <main id="main">
         <section class="hero hero-compact">
-            <div class="hero-content">
-
-                <h1>Explore Animals</h1>
-
+            <div class="wrap">
+                <p class="eyebrow">Animal directory</p>
+                <h1>Explore animals</h1>
                 <p>
-                    Discover wildlife species
-                    and learn about their habitats,
+                    Discover wildlife species and learn about their habitats,
                     threats, and conservation status.
                 </p>
-
             </div>
         </section>
 
         <!-- Cards built by animal-cards.js from ANIMALS in animal-data.js -->
         <section class="animals animals-directory">
-            <div class="animal-filter-panel">
-                <h2>Find Your Animal</h2>
+            <div class="wrap">
+                <div class="animal-filter-panel">
+                    <h2 class="visually-hidden">Find your animal</h2>
 
-                <div class="animal-filter-controls">
+                    <div class="animal-filter-controls">
+                        <div class="animal-search">
+                            <label for="animal-search-input">Search animals</label>
+                            <input
+                                type="search"
+                                class="input-search"
+                                id="animal-search-input"
+                                placeholder="Search by animal name"
+                                autocomplete="off"
+                            >
+                        </div>
 
-                    <div class="animal-search">
-                        <label for="animal-search-input">Search Animals</label>
-                        <input
-                            type="text"
-                            id="animal-search-input"
-                            placeholder="Search by animal name..."
-                        >
-                        <!--<button type="button" id="clear-animal-search">
-                            Clear
-                        </button> -->
+                        <div class="animal-filter">
+                            <label for="status-filter">Conservation status</label>
+                            <select id="status-filter">
+                                <option value="all">All Statuses</option>
+                                <option value="Critically Endangered">Critically Endangered</option>
+                                <option value="Endangered">Endangered</option>
+                                <option value="Vulnerable">Vulnerable</option>
+                                <option value="Near Threatened">Near Threatened</option>
+                                <option value="Least Concern">Least Concern</option>
+                            </select>
+                        </div>
+
+                        <div class="animal-filter">
+                            <label for="habitat-filter">Habitat</label>
+                            <select id="habitat-filter">
+                                <option value="all">All Habitats</option>
+                                <option value="temperate">Temperate Forest</option>
+                                <option value="marine">Marine &amp; Coastal</option>
+                                <option value="tropical">Tropical Rainforest</option>
+                            </select>
+                        </div>
                     </div>
 
-                    <div class="animal-filter">
-                        <label for="status-filter">Conservation Status</label>
-
-                        <select id="status-filter">
-                            <option value="all">All Statuses</option>
-                            <option value="Critically Endangered">Critically Endangered</option>
-                            <option value="Endangered">Endangered</option>
-                            <option value="Vulnerable">Vulnerable</option>
-                            <option value="Near Threatened">Near Threatened</option>
-                            <option value="Least Concern">Least Concern</option>
-                        </select>
+                    <div class="animal-filter-actions">
+                        <button type="button" id="clear-animal-search">Clear search</button>
+                        <button type="button" id="reset-filters">Reset filters</button>
                     </div>
-
-                    <div class="animal-filter">
-                        <label for="habitat-filter">Habitat</label>
-
-                        <select id="habitat-filter">
-                            <option value="all">All Habitats</option>
-                            <option value="temperate">Temperate Forest</option>
-                            <option value="marine">Marine & Coastal</option>
-                            <option value="tropical">Tropical Rainforest</option>
-                        </select>
-                    </div>
-
                 </div>
 
-                <div class="animal-filter-actions">
-                    <button type="button" id="clear-animal-search">Clear Search</button>
-                    <button type="button" id="reset-filters">Reset Filters</button>
+                <div class="results-bar">
+                    <p class="results-count" id="animal-results-count" aria-live="polite"></p>
                 </div>
-            
-            </div>
 
-            <h2 class="visually-hidden">Animal list</h2>
-            <div class="animal-grid" data-animal-cards>
-                <noscript>
-                    <p>Please enable JavaScript to view the animal list.</p>
-                </noscript>
+                <h2 class="visually-hidden">Animal list</h2>
+                <div class="animal-grid" data-animal-cards>
+                    <noscript>
+                        <p>Please enable JavaScript to view the animal list.</p>
+                    </noscript>
+                </div>
             </div>
         </section>
     </main>
 
-    <!-- Footer -->
+    <!-- Footer (repeated on every page) -->
     <footer class="site-footer">
-        <p>Wildlife Guardian | Team 5</p>
+        <div class="wrap">
+            <div class="footer-inner">
+                <div>
+                    <a href="index.html" class="logo">
+                        <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 22.5C9.5 15 14.5 9.5 22.5 9.5 22.5 17 17 22.5 9.5 22.5z" fill="currentColor"/><path d="M9.5 22.5l7.5-7.5" stroke="#15291d" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        Wildlife Guardian
+                    </a>
+                    <p class="footer-tagline">Discover. Learn. Protect.</p>
+                </div>
+                <nav aria-label="Footer">
+                    <p class="footer-heading">Explore</p>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="animals.html">Animal directory</a></li>
+                        <li><a href="index.html#local-help">Help near you</a></li>
+                        <li><a href="index.html#about">Our mission</a></li>
+                    </ul>
+                </nav>
+                <div>
+                    <p class="footer-heading">Sources and photos</p>
+                    <p>Conservation statuses come from the IUCN Red List. Each species profile lists its sources, and each photo shows its credit and licence.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>Wildlife Guardian | Team 5</p>
+            </div>
+        </div>
     </footer>
 
 </body>

@@ -25,8 +25,21 @@ function createCardElement(tagName, className, text) {
     return element;
 }
 
-// Photo, or a labelled placeholder if there is no usable photo.
+// "status status-cr" etc. Colour hook only; the label is always shown as text.
+function getStatusClass(status) {
+    const code = status && status.code ? String(status.code).toLowerCase() : "other";
+    return "status-" + code;
+}
+
+// Photo (or placeholder) inside a fixed-ratio frame so the hover zoom stays clipped.
 function createAnimalCardMedia(animal) {
+    const frame = createCardElement("div", "animal-card-media");
+    frame.appendChild(createAnimalCardImage(animal));
+    return frame;
+}
+
+// Photo, or a labelled placeholder if there is no usable photo.
+function createAnimalCardImage(animal) {
     const image = animal.image || {};
     const altText = image.alt || animal.commonName;
 
@@ -106,7 +119,9 @@ function createAnimalCard(animal) {
     );
 
     if (status.label) {
-        content.appendChild(createCardElement("span", "status", status.label));
+        content.appendChild(
+            createCardElement("span", "status " + getStatusClass(status), status.label)
+        );
     }
 
     if (animal.description && animal.description.text) {
@@ -122,6 +137,9 @@ function createAnimalCard(animal) {
     link.appendChild(
         createCardElement("span", "visually-hidden", " about " + animal.commonName)
     );
+    const arrow = createCardElement("span", "link-arrow", "→");
+    arrow.setAttribute("aria-hidden", "true");
+    link.appendChild(arrow);
     content.appendChild(link);
 
     if (animal.image && animal.image.src && (animal.image.credit || animal.image.license)) {
@@ -156,6 +174,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const statusFilter = document.getElementById("status-filter");
     const habitatFilter = document.getElementById("habitat-filter");
     const resetButton = document.getElementById("reset-filters");
+    const resultsCount = document.getElementById("animal-results-count");
 
     if (container && typeof ANIMALS !== "undefined") {
 
@@ -177,6 +196,21 @@ document.addEventListener("DOMContentLoaded", function () {
             });
 
             renderAnimalCards(filteredAnimals, container);
+            updateResultsCount(filteredAnimals.length);
+        }
+
+        // "Showing 12 of 50 animals" (live region, announced after each filter change).
+        function updateResultsCount(shown) {
+            if (!resultsCount) {
+                return;
+            }
+
+            const strong = createCardElement("strong", null, String(shown));
+            resultsCount.replaceChildren(
+                "Showing ",
+                strong,
+                " of " + ANIMALS.length + " animals"
+            );
         }
 
         updateAnimalCards();

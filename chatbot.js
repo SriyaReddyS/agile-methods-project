@@ -178,6 +178,7 @@
         log.setAttribute("role", "log");
         log.setAttribute("aria-live", "polite");
         log.setAttribute("aria-label", "Chat messages");
+        log.tabIndex = 0; // keyboard users can scroll long answers
 
         log.appendChild(createIntroMessage(pageAnimal, animals));
 
@@ -252,11 +253,11 @@
     }
 
     function createIntroMessage(pageAnimal, animals) {
-        const names = animals.map(function (animal) { return animal.commonName; }).join(", ");
+        const count = animals.length;
         const text = pageAnimal
             ? "Hi! Ask me about the " + pageAnimal.commonName +
               ": where it lives, what threatens it, its conservation status, or how people can help."
-            : "Hi! Ask me about an animal on Wildlife Guardian" + (names ? " (" + names + ")" : "") +
+            : "Hi! Ask me about any of the " + (count ? count + " " : "") + "animals on Wildlife Guardian" +
               ": where it lives, what threatens it, its conservation status, or how people can help.";
 
         const message = el("div", "chatbot-message chatbot-message--assistant");
