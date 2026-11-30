@@ -15,6 +15,7 @@
 
 
     <script src="organization-data.js" defer></script>
+    <script src="pittsburgh-zip-data.js" defer></script>
     <script src="organization-cards.js" defer></script>
 
 </head>
@@ -149,14 +150,19 @@
                 </div>
 
                 <div class="organization-filter">
-                    <label for="organization-zip">Your ZIP Code</label>
+                    <label for="organization-zip">Your Pittsburgh-Area ZIP Code</label>
                     <input
                         type="text"
                         id="organization-zip"
                         placeholder="e.g. 15213"
                         maxlength="5"
                         inputmode="numeric"
+                        autocomplete="postal-code"
+                        aria-describedby="organization-zip-hint"
                     >
+                    <p class="organization-hint" id="organization-zip-hint">
+                        Allegheny County ZIP codes only. Shows the nearest organizations first.
+                    </p>
                 </div>
 
                 <div class="organization-filter">
@@ -169,6 +175,22 @@
                         <option value="50">Within 50 miles</option>
                     </select>
                 </div>
+
+                <fieldset class="organization-involvement-filter">
+                    <legend>Ways to Get Involved</legend>
+                    <label>
+                        <input type="checkbox" name="organization-involvement" value="volunteer">
+                        Volunteer
+                    </label>
+                    <label>
+                        <input type="checkbox" name="organization-involvement" value="foster">
+                        Foster an animal
+                    </label>
+                    <label>
+                        <input type="checkbox" name="organization-involvement" value="donate">
+                        Donate
+                    </label>
+                </fieldset>
 
                 <button type="button" id="reset-organization-filters">
                     Reset Filters

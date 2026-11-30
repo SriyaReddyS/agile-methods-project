@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const read = name => fs.readFileSync(path.join(root, name), "utf8");
-const jsFiles = ["animal-data.js", "animal-cards.js", "animal-detail.js", "home-animals.js", "script.js", "chatbot.js", "organization-data.js", "organization-cards.js", "server/organizations.js"];
+const jsFiles = ["animal-data.js", "animal-cards.js", "animal-detail.js", "home-animals.js", "script.js", "chatbot.js", "organization-data.js", "pittsburgh-zip-data.js", "organization-cards.js", "server/organizations.js"];
 for (const file of jsFiles) new vm.Script(read(file), { filename: file });
 const context = vm.createContext({});
 vm.runInContext(read("animal-data.js") + "\nthis.profiles = ANIMALS; this.regionLabels = REGION_LABELS;", context);
@@ -88,7 +88,25 @@ assert.ok(Array.isArray(context.orgs) && context.orgs.length >= 1, "expected at 
 for (const org of context.orgs) {
   assert.ok(org.id && org.name, "org missing id or name");
   assert.equal(new URL(org.website).protocol, "https:", org.id + " website must be https");
+  if (org.address) assert.ok(typeof org.latitude === "number" && typeof org.longitude === "number", org.id + " missing coordinates");
+  assert.ok(org.involvement && typeof org.involvement === "object", org.id + " missing involvement");
+  for (const key of ["volunteer", "foster", "donate"]) {
+    const url = org.involvement[key];
+    assert.ok(url === null || new URL(url).protocol === "https:", org.id + " involvement." + key + " must be null or an https URL");
+  }
+  assert.match(org.involvement_verified, /^\d{4}-\d{2}-\d{2}$/, org.id + " missing involvement_verified");
 }
+// Local ZIP lookup: Pittsburgh-area (Allegheny County) only, no online geocoding.
+vm.runInContext(read("pittsburgh-zip-data.js") + "\nthis.zips = PITTSBURGH_ZIP_COORDINATES;", context);
+const zipEntries = Object.entries(context.zips);
+assert.ok(zipEntries.length >= 100, "expected Allegheny County ZIP centroids");
+for (const [zip, c] of zipEntries) {
+  assert.match(zip, /^\d{5}$/);
+  assert.ok(c.latitude > 40 && c.latitude < 41 && c.longitude > -81 && c.longitude < -79, zip + " outside the Pittsburgh area");
+}
+for (const zip of ["15213", "15222", "15147"]) assert.ok(context.zips[zip], "missing ZIP " + zip);
+assert.ok(!read("organization-cards.js").includes("zippopotam"), "ZIP lookup must stay local");
+assert.ok(read("index.html").includes("pittsburgh-zip-data.js"), "index.html missing pittsburgh-zip-data.js");
 const home = read("home-animals.js");
 const featured = [...home.matchAll(/"(amur-leopard|sumatran-orangutan|hawksbill-sea-turtle|red-panda|blue-whale|snow-leopard)"/g)].map(m => m[1]);
 assert.equal(featured.length, 6);
