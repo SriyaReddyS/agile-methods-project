@@ -389,6 +389,13 @@ function buildSpeciesContext(animal) {
             estimateDate: animal.population.asOf || MISSING,
             sources: Array.isArray(animal.population.sources) ? animal.population.sources : []
         } : MISSING,
+        // IUCN population trend and past Red List categories (conservation-trends.js).
+        conservationTrend: animal.trend ? {
+            populationTrend: animal.trend.population || MISSING,
+            assessedYear: animal.trend.assessed || MISSING,
+            redListHistory: Array.isArray(animal.trend.history) ? animal.trend.history : [],
+            sources: animal.trend.sourceId ? [animal.trend.sourceId] : []
+        } : MISSING,
         localActionsPittsburgh: Array.isArray(animal.localActions) && animal.localActions.length
             ? animal.localActions.map(function (action) {
                 return {

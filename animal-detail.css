@@ -281,3 +281,46 @@
 .profile-pagination a { padding: 12px 16px; background: #e8f3eb; color: #214d38; border-radius: 8px; font-weight: 700; text-decoration: none; }
 .profile-pagination a:hover, .profile-pagination a:focus-visible { background: #cde5d4; text-decoration: underline; outline-offset: 3px; }
 @media (max-width: 650px) { .profile-pagination { flex-direction: column; } .profile-pagination a { text-align: center; } }
+
+/* Conservation Trend (conservation-trends.js) */
+.trend-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    background: #e1ebe2;
+    color: #214d38;
+    font-weight: bold;
+}
+
+.trend-badge.trend-decreasing {
+    background: #fde8e4;
+    color: #8a1f11;
+}
+
+.trend-badge.trend-increasing {
+    background: #dff3e4;
+    color: #14532d;
+}
+
+.trend-history-title {
+    margin: 16px 0 8px;
+    font-size: 16px;
+}
+
+.trend-history {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+    border-left: 3px solid #b9cbbd;
+}
+
+.trend-history li {
+    padding: 4px 0 4px 14px;
+}
+
+.trend-year {
+    display: inline-block;
+    min-width: 3.5em;
+    font-weight: bold;
+    color: #214d38;
+}
